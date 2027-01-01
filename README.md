@@ -1,2 +1,0 @@
-# GTA-Samarqand
-GTA-samarqand
