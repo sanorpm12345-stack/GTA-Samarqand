@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>GTA: SAMARKAND 0.2</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#8297a0;font-family:system-ui,Arial;touch-action:none}
+canvas{display:block;width:100%;height:100%}
+#hud{position:fixed;top:10px;left:10px;background:#101820d9;border:1px solid #ffffff55;border-radius:12px;padding:9px 12px;color:white;font-size:12px;z-index:2}
+#hud b{font-size:16px;display:block}#tip{opacity:.8;margin-top:3px}
+#stick{position:fixed;left:20px;bottom:22px;width:126px;height:126px;border-radius:50%;border:2px solid #ffffff88;background:#ffffff22;z-index:3}
+#nub{position:absolute;left:37px;top:37px;width:48px;height:48px;border-radius:50%;background:#ffffffbb}
+#look{position:fixed;right:20px;bottom:28px;width:100px;height:100px;border-radius:50%;border:1px dashed #ffffff88;background:#ffffff20;color:white;display:grid;place-items:center;text-align:center;font-size:11px;z-index:2}
+#note{position:fixed;bottom:160px;left:50%;transform:translateX(-50%);color:white;background:#101820b8;border-radius:9px;padding:6px 10px;font-size:11px;white-space:nowrap}
+</style></head><body>
+<canvas id="game"></canvas>
+<div id="hud"><b>GTA: SAMARKAND</b>Прототип 0.3 · исправлена камера<div id="tip">Левый джойстик — движение · справа — камера</div></div>
+<div id="stick"><div id="nub"></div></div><div id="look">ПОВОРОТ<br>КАМЕРЫ</div><div id="note">Тестовая сцена Самарканда · карта пока условная</div>
+<script>
+(()=>{
+const canvas=document.getElementById('game'),ctx=canvas.getContext('2d');
+let W=innerWidth,H=innerHeight,dpr=Math.min(devicePixelRatio||1,2);
+function resize(){W=innerWidth;H=innerHeight;canvas.width=W*dpr;canvas.height=H*dpr;ctx.setTransform(dpr,0,0,dpr,0,0)}resize();addEventListener('resize',resize);
+let px=0,pz=0,cam=0,mx=0,my=0,drag=null,keys={};
+const stick=document.getElementById('stick'),nub=document.getElementById('nub'),look=document.getElementById('look');
+function joy(e){const r=stick.getBoundingClientRect(),dx=e.clientX-(r.left+r.width/2),dy=e.clientY-(r.top+r.height/2),len=Math.hypot(dx,dy)||1,k=Math.min(1,43/len);mx=dx/43*k;my=dy/43*k;nub.style.transform=`translate(${mx*43}px,${my*43}px)`}
+stick.onpointerdown=e=>{stick.setPointerCapture(e.pointerId);joy(e)};stick.onpointermove=e=>{if(e.buttons)joy(e)};function stop(){mx=my=0;nub.style.transform=''}stick.onpointerup=stop;stick.onpointercancel=stop;
+look.onpointerdown=e=>{look.setPointerCapture(e.pointerId);drag=e.clientX};look.onpointermove=e=>{if(drag!==null){cam+=(drag-e.clientX)*.012;drag=e.clientX}};look.onpointerup=()=>drag=null;look.onpointercancel=()=>drag=null;
+onkeydown=e=>keys[e.key.toLowerCase()]=true;onkeyup=e=>keys[e.key.toLowerCase()]=false;
+function poly(points,color){ctx.fillStyle=color;ctx.beginPath();points.forEach((p,i)=>i?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1]));ctx.closePath();ctx.fill()}
+function project(x,z,y=0){let a=x-px,b=z-pz,c=Math.cos(cam),s=Math.sin(cam),rx=a*c-b*s,rz=a*s+b*c,depth=-rz;let scale=390/(depth+22);return [W/2+rx*scale,H*.56+(2.4-y)*scale,scale]}
+function box(x,z,w,d,h,color,roof='#927e65'){let p1=project(x-w/2,z-d/2),p2=project(x+w/2,z-d/2),p3=project(x+w/2,z+d/2),p4=project(x-w/2,z+d/2);if(p1[2]<0||p3[1]<-100||p1[1]>H+100)return;
+let hh=Math.max(4,h*p1[2]);poly([[p1[0],p1[1]-hh],[p2[0],p2[1]-hh],[p3[0],p3[1]-hh],[p4[0],p4[1]-hh]],color);
+poly([[p1[0],p1[1]-hh],[p2[0],p2[1]-hh],[p2[0],p2[1]-hh+hh],[p1[0],p1[1]]],'#8e806b');
+poly([[p1[0],p1[1]-hh],[p2[0],p2[1]-hh],[p3[0],p3[1]-hh],[p4[0],p4[1]-hh]],roof);
+}
+function draw(){
+ctx.clearRect(0,0,W,H);let sky=ctx.createLinearGradient(0,0,0,H);sky.addColorStop(0,'#8eb4c9');sky.addColorStop(.58,'#d5c8a8');sky.addColorStop(.59,'#b8a989');sky.addColorStop(1,'#9b8c70');ctx.fillStyle=sky;ctx.fillRect(0,0,W,H);
+ // road and sidewalks in perspective
+ let a=project(-9,100),b=project(9,100),c=project(9,-100),d=project(-9,-100);poly([a,b,c,d],'#353b3f');
+ let left=project(-12,100),right=project(12,100),left2=project(-12,-100),right2=project(12,-100);poly([left,a,d,left2],'#c4b79e');poly([b,right,right2,c],'#c4b79e');
+ for(let z=-80;z<100;z+=13){let p=project(0,z);let q=project(0,z-5);ctx.strokeStyle='#e7d7a8';ctx.lineWidth=Math.max(1,p[2]*.12);ctx.beginPath();ctx.moveTo(p[0],p[1]);ctx.lineTo(q[0],q[1]);ctx.stroke()}
+ // buildings around road
+ for(let z=-80;z<=90;z+=22){box(-22,z,12,14,8+(Math.abs(z)%4)*2,'#d7c7aa');box(22,z+8,13,15,10+(Math.abs(z)%5)*2,'#c9b99c')}
+ // distant city
+ for(let i=-5;i<=5;i++){box(i*18,-100,12,15,9,'#cbbda5')}
+ // stylized Registan plaza ahead
+ let pl=[project(-28,-48),project(28,-48),project(28,-82),project(-28,-82)];poly(pl,'#cbb68e');
+ function facade(x,z,w,h,col){let p=project(x,z);let sc=p[2],ww=w*sc,hh=h*sc;ctx.fillStyle=col;ctx.fillRect(p[0]-ww/2,p[1]-hh,ww,hh);ctx.fillStyle='#236c75';ctx.fillRect(p[0]-ww*.16,p[1]-hh*.76,ww*.32,hh*.76);ctx.fillStyle='#26828a';ctx.fillRect(p[0]-ww*.23,p[1]-hh*.86,ww*.46,hh*.1);ctx.fillStyle='#2c858a';ctx.beginPath();ctx.arc(p[0],p[1]-hh,ww*.16,Math.PI,0);ctx.fill();for(let j=-2;j<=2;j++){ctx.fillStyle='#287b83';ctx.fillRect(p[0]+j*ww*.11-ww*.012,p[1]-hh*.7,ww*.025,hh*.45)}}
+ facade(-18,-63,14,19,'#c4a777');facade(0,-67,15,22,'#d2b984');facade(18,-63,14,19,'#c4a777');
+ // cars
+ function car(x,z,col){let p=project(x,z),s=p[2];ctx.fillStyle='#111';ctx.fillRect(p[0]-10*s,p[1]-8*s,20*s,5*s);ctx.fillStyle=col;ctx.fillRect(p[0]-13*s,p[1]-20*s,26*s,13*s);ctx.fillStyle='#8eb0ba';ctx.fillRect(p[0]-8*s,p[1]-18*s,16*s,7*s)}
+ car(-5,10,'#9c3330');car(6,18,'#315b83');car(4,-15,'#d0cec5');
+ // player in foreground, facing away
+ let x=W/2,y=H*.67;ctx.fillStyle='#0004';ctx.beginPath();ctx.ellipse(x,y+23,13,5,0,0,Math.PI*2);ctx.fill();ctx.fillStyle='#263b55';ctx.fillRect(x-10,y-34,20,34);ctx.fillStyle='#c58f6b';ctx.beginPath();ctx.arc(x,y-42,8,0,Math.PI*2);ctx.fill();ctx.fillStyle='#20252a';ctx.fillRect(x-9,y,8,19);ctx.fillRect(x+1,y,8,19);
+ requestAnimationFrame(draw)}
+let last=performance.now();function update(t){let dt=Math.min((t-last)/1000,.04);last=t;let ix=mx+(keys.a?-1:0)+(keys.d?1:0),iy=my+(keys.w?-1:0)+(keys.s?1:0);px+= (ix*Math.cos(cam)-iy*Math.sin(cam))*dt*13;pz+=(-ix*Math.sin(cam)-iy*Math.cos(cam))*dt*13;requestAnimationFrame(update)}requestAnimationFrame(update);draw();
+})();
+</script></body></html>
