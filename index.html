@@ -1,215 +1,41 @@
 <!doctype html>
-<html lang="ru">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<meta name="theme-color" content="#101a22">
-<title>GTA: SAMARKAND — 0.5</title>
-<link rel="preconnect" href="https://tiles.openfreemap.org">
-<link rel="preconnect" href="https://unpkg.com">
-<link id="maplibre-css" rel="stylesheet" href="https://unpkg.com/maplibre-gl@5.6.2/dist/maplibre-gl.css">
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="theme-color" content="#17232b"><title>GTA: SAMARKAND — 0.6</title>
 <style>
-:root{--glass:rgba(12,22,29,.88);--line:rgba(255,255,255,.17);--gold:#e5bd77;--mint:#70d6ae}
-*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#121d26;color:#fff;font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial;touch-action:none}
-#map{position:absolute;inset:0;background:#a9b9b1}
-.maplibregl-ctrl-attrib{font-size:9px!important;background:rgba(8,16,21,.72)!important;color:#e4e8e8!important}
-.maplibregl-ctrl-attrib a{color:#c7d8df!important}.maplibregl-ctrl-logo{display:none!important}
-#top{position:absolute;z-index:5;left:10px;right:10px;top:calc(env(safe-area-inset-top) + 10px);display:flex;align-items:flex-start;justify-content:space-between;gap:8px;pointer-events:none}
-.panel{background:var(--glass);border:1px solid var(--line);border-radius:13px;box-shadow:0 5px 20px #0004;backdrop-filter:blur(9px);padding:9px 11px;pointer-events:auto}
-#brand b{display:block;font-size:15px;letter-spacing:.6px}#brand small{display:block;color:#b9c5ca;font-size:10px;margin-top:2px}
-#state{font-size:11px;text-align:right;color:#d6e0e4;max-width:43%}#state strong{display:block;color:var(--mint);font-size:12px;margin-bottom:2px}
-#places{position:absolute;top:calc(env(safe-area-inset-top) + 76px);left:10px;right:10px;z-index:5;display:flex;gap:7px;overflow-x:auto;scrollbar-width:none;pointer-events:auto}#places::-webkit-scrollbar{display:none}
-.place{white-space:nowrap;border:1px solid var(--line);background:#101a22df;color:#fff;border-radius:999px;padding:8px 11px;font-size:11px;box-shadow:0 3px 12px #0003}
-#playerMarker{position:absolute;z-index:4;left:50%;top:50%;width:54px;height:78px;transform:translate(-50%,-54%);pointer-events:none;filter:drop-shadow(0 3px 5px #0008)}
-#playerMarker svg{width:100%;height:100%;overflow:visible}
-body.three-ready #playerMarker{display:none!important}
-#three-layer{position:absolute;inset:0;width:100%;height:100%;z-index:3;pointer-events:none}
-#screenTools{position:absolute;z-index:9;top:calc(env(safe-area-inset-top) + 62px);right:10px;display:flex;gap:6px}.toolBtn{border:1px solid #ffffff40;background:#101a22df;color:white;border-radius:10px;padding:8px 10px;font-size:11px}
-#rotateNotice{display:none;position:fixed;inset:0;z-index:30;background:linear-gradient(145deg,#101c27,#263e47);color:white;align-items:center;justify-content:center;text-align:center;padding:28px}#rotateNotice .inner{max-width:300px}#rotateNotice .symbol{font-size:54px;margin-bottom:12px;display:block;animation:tilt 1.5s ease-in-out infinite alternate}@keyframes tilt{to{transform:rotate(90deg)}}
-@media(orientation:portrait){#rotateNotice{display:flex}}
-.marker-npc .legs:before{animation:walkA .48s ease-in-out infinite alternate}.marker-npc .legs:after{animation:walkB .48s ease-in-out infinite alternate}@keyframes walkA{to{transform:rotate(22deg);transform-origin:top}}@keyframes walkB{to{transform:rotate(-22deg);transform-origin:top}}
-#actions{bottom:calc(env(safe-area-inset-bottom) + 145px)}
-#stick{position:absolute;z-index:7;left:18px;bottom:calc(env(safe-area-inset-bottom) + 22px);width:128px;height:128px;border-radius:50%;background:#12212e72;border:2px solid #ffffff66;box-shadow:inset 0 0 18px #0005;touch-action:none}
-#nub{position:absolute;left:37px;top:37px;width:50px;height:50px;border-radius:50%;background:linear-gradient(145deg,#f4f6f2e8,#9aa9b2d9);border:1px solid #fff9;box-shadow:0 4px 12px #0006}
-#look{position:absolute;z-index:6;right:18px;bottom:calc(env(safe-area-inset-bottom) + 28px);width:108px;height:108px;border-radius:50%;background:#12212e55;border:1px dashed #ffffff70;color:#fff;text-align:center;display:grid;place-content:center;font-size:10px;line-height:1.4;touch-action:none}
-#actions{position:absolute;z-index:8;right:18px;bottom:calc(env(safe-area-inset-bottom) + 150px);display:flex;flex-direction:column;gap:8px;align-items:flex-end}
-.action{border:1px solid #ffffff35;background:#111e28eF;color:#fff;border-radius:12px;padding:10px 13px;font-size:12px;font-weight:650;box-shadow:0 4px 12px #0004;min-width:118px}.action.primary{background:#b77b36eF;border-color:#f1c47f}
-#toast{position:absolute;z-index:10;left:50%;top:calc(env(safe-area-inset-top) + 126px);transform:translateX(-50%);padding:9px 13px;background:#101a22ed;border:1px solid #ffffff2b;border-radius:12px;color:#fff;font-size:12px;max-width:88%;text-align:center;opacity:0;transition:opacity .2s;pointer-events:none}
-#loading{position:absolute;inset:0;z-index:20;background:linear-gradient(145deg,#172b36,#6b7d7b);display:flex;align-items:center;justify-content:center;text-align:center;padding:26px}
-#loading .card{max-width:340px;background:#101a22e8;border:1px solid #ffffff30;border-radius:18px;padding:22px;box-shadow:0 15px 50px #0005}#loading h1{font-size:22px;margin:0 0 8px;color:#f4d39c}#loading p{font-size:13px;line-height:1.5;color:#d7e0e3;margin:0}#loading .bar{height:5px;background:#ffffff24;border-radius:8px;margin-top:16px;overflow:hidden}#loading .bar i{display:block;width:45%;height:100%;background:#e5bd77;animation:load 1.2s infinite alternate}@keyframes load{to{width:95%}}
-#error{display:none;margin-top:12px;color:#ffd9a8;font-size:12px;line-height:1.4}
-.marker-npc{width:23px;height:39px;position:relative;filter:drop-shadow(0 2px 2px #0008)}.marker-npc .head{position:absolute;left:7px;top:0;width:10px;height:10px;border-radius:50%;background:#b97850;border:1px solid #f4c59d}.marker-npc .body{position:absolute;left:5px;top:10px;width:14px;height:16px;border-radius:5px 5px 3px 3px;background:var(--shirt,#497c78);border:1px solid #ffffff70}.marker-npc .legs:before,.marker-npc .legs:after{content:"";position:absolute;top:25px;width:5px;height:12px;background:#27333b;border-radius:0 0 3px 3px}.marker-npc .legs:before{left:6px}.marker-npc .legs:after{left:13px}
-.marker-car{width:38px;height:23px;filter:drop-shadow(0 2px 3px #0009)}.marker-car svg{width:100%;height:100%}
-.landmark{width:18px;height:18px;background:#e8bd72;border:3px solid #fff;border-radius:50%;box-shadow:0 0 0 5px #e8bd7240,0 2px 7px #0007}
-#legend{position:absolute;z-index:3;left:10px;bottom:calc(env(safe-area-inset-bottom) + 164px);background:#101a22c8;border:1px solid #ffffff22;border-radius:10px;padding:7px 9px;font-size:10px;color:#d9e1e4;max-width:160px}
-@media(min-width:700px){#stick{left:30px;bottom:28px}#look{right:30px;bottom:32px}#actions{right:30px;bottom:158px}#playerMarker{top:54%}}
-</style>
-</head>
-<body>
-<div id="map"></div>
-<div id="rotateNotice"><div class="inner"><span class="symbol">↻</span><h2>Поверни телефон</h2><p>GTA: SAMARKAND лучше работает в горизонтальном режиме.</p><button class="toolBtn" id="rotateDismiss">Продолжить</button></div></div>
-<div id="screenTools"><button class="toolBtn" id="fullscreenBtn">⛶ Экран</button></div>
-<div id="top">
-  <div id="brand" class="panel"><b>GTA: SAMARKAND</b><small>Прототип 0.5 · физика, анимация и текстуры</small></div>
-  <div id="state" class="panel"><strong id="mode">ПЕШКОМ</strong><span id="coords">Регистан · Самарканд</span></div>
-</div>
-<div id="places">
-  <button class="place" data-target="registan">Регистан</button>
-  <button class="place" data-target="gur">Гур-Эмир</button>
-  <button class="place" data-target="shah">Шахи-Зинда</button>
-  <button class="place" data-target="siab">Сиабский базар</button>
-</div>
-<div id="playerMarker" aria-hidden="true">
-<svg id="playerSvg" viewBox="0 0 64 92">
- <ellipse cx="32" cy="86" rx="17" ry="4" fill="#000" opacity=".38"/>
- <path d="M20 60 L17 82 Q17 88 24 88 L29 65 M36 65 L40 87 Q47 90 49 84 L43 59" fill="#222b34" stroke="#111a20" stroke-width="2"/>
- <path d="M18 33 Q32 25 46 33 L49 60 Q32 68 15 60Z" fill="#31566a" stroke="#d5e2e6" stroke-width="1.2"/>
- <path d="M20 36 L9 57 Q7 62 12 64 Q16 65 19 60 L27 47 M44 36 L55 56 Q58 62 53 64 Q49 65 46 59 L38 47" fill="#bd805e" stroke="#9b644b" stroke-width="1.5"/>
- <ellipse cx="32" cy="20" rx="12" ry="14" fill="#c98e6a" stroke="#875b45" stroke-width="1.4"/>
- <path d="M20 18 Q20 3 33 4 Q47 5 45 20 L41 14 Q31 17 22 14Z" fill="#292b2d"/>
-</svg></div>
-<div id="stick"><div id="nub"></div></div>
-<div id="look">ПОВОРОТ<br>КАМЕРЫ<br><small>проведи пальцем</small></div>
-<div id="actions"><button id="enterCar" class="action primary">Сесть в машину</button><button id="runToggle" class="action">Бежать: выкл.</button><button id="jumpRegistan" class="action">К Регистану</button></div>
-<div id="legend">3D-здания · 3D-персонаж и машина · NPC — игровые маркеры<br>© OpenStreetMap contributors · OpenFreeMap</div>
-<div id="toast"></div>
-<div id="loading"><div class="card"><h1>GTA: SAMARKAND</h1><p id="loadingText">Загружаем карту Самарканда, объёмные здания и 3D-персонажа…</p><div class="bar"><i></i></div><div id="error"></div></div></div>
-<script>
-(function(){
-const MAPLIBRE_URLS=[
- 'https://unpkg.com/maplibre-gl@5.6.2/dist/maplibre-gl.js',
- 'https://cdn.jsdelivr.net/npm/maplibre-gl@5.6.2/dist/maplibre-gl.js'
-];
-const loadScript=(i)=>new Promise((resolve,reject)=>{if(i>=MAPLIBRE_URLS.length){reject(new Error('Не удалось загрузить библиотеку карты'));return;}const s=document.createElement('script');s.src=MAPLIBRE_URLS[i];s.onload=()=>resolve();s.onerror=()=>loadScript(i+1).then(resolve,reject);document.head.appendChild(s)});
-const START=[66.97556,39.65472];
-const places={
- registan:{name:'Регистан',center:[66.97556,39.65472],zoom:17.2},
- gur:{name:'Гур-Эмир',center:[66.969171,39.648571],zoom:17},
- shah:{name:'Шахи-Зинда',center:[66.987811,39.661722],zoom:17},
- siab:{name:'Сиабский базар',center:[66.9814,39.6601],zoom:16.8}
-};
-let map,player=[START[0]+0.00028,START[1]-0.0001],moveX=0,moveY=0,lookX=null,lastTick=performance.now(),lastMove=0,inCar=false,parkedCar,carMarker,npcMarkers=[],npcData=[],npcMotion=0,runMode=false,threeRenderer=null,threeScene=null,threeCamera=null,playerRig=null,carRig=null,rigParts=null,velocityX=0,velocityY=0;
-const $=id=>document.getElementById(id);
-function toast(msg){const el=$('toast');el.textContent=msg;el.style.opacity='1';clearTimeout(toast.t);toast.t=setTimeout(()=>el.style.opacity='0',2100)}
-function metersBetween(a,b){const lat=(a[1]+b[1])*Math.PI/360;const dx=(a[0]-b[0])*111320*Math.cos(lat),dy=(a[1]-b[1])*111320;return Math.hypot(dx,dy)}
-function shiftCoord(coord,east,north){const lat=coord[1],cos=Math.cos(lat*Math.PI/180);return [coord[0]+east/(111320*cos),coord[1]+north/111320]}
-function personElement(color){const e=document.createElement('div');e.className='marker-npc';e.style.setProperty('--shirt',color);e.innerHTML='<i class="head"></i><i class="body"></i><i class="legs"></i>';return e}
-function carElement(color='#bd4a37'){const e=document.createElement('div');e.className='marker-car';e.innerHTML=`<svg viewBox="0 0 84 48"><path d="M9 14 Q13 7 22 7 L62 7 Q71 7 75 16 L81 21 L81 39 Q81 43 76 43 L8 43 Q3 43 3 38 L3 24Z" fill="#171c20"/><path d="M17 15 Q20 10 27 10 L58 10 Q65 10 68 16 L72 23 L12 23Z" fill="${color}" stroke="#f6d8b0" stroke-width="1.5"/><path d="M22 13 L33 13 L33 21 L15 21Z M37 13 L57 13 Q62 13 65 21 L37 21Z" fill="#9fc4ce"/><path d="M6 27 L13 27 L13 34 L6 34 M71 27 L78 27 L78 34 L71 34" fill="#f1dba9"/><circle cx="19" cy="40" r="6" fill="#101316"/><circle cx="65" cy="40" r="6" fill="#101316"/></svg>`;return e}
-function addLandmark(name,coord){const el=document.createElement('div');el.className='landmark';el.title=name;new maplibregl.Marker({element:el,anchor:'center'}).setLngLat(coord).setPopup(new maplibregl.Popup({offset:12}).setText(name)).addTo(map)}
-function startMap(){
- map=new maplibregl.Map({container:'map',style:'https://tiles.openfreemap.org/styles/liberty',center:player,zoom:16.7,pitch:62,bearing:-18,antialias:true, attributionControl:true, maxPitch:75, minZoom:13, maxZoom:19, cooperativeGestures:false});
- map.on('load',()=>{
-   try{
-     map.addSource('ofm-buildings',{type:'vector',url:'https://tiles.openfreemap.org/planet'});
-     const layers=map.getStyle().layers||[];let labelLayerId;for(const l of layers){if(l.type==='symbol'&&l.layout&&l.layout['text-field']){labelLayerId=l.id;break}}
-     map.addLayer({id:'samarkand-3d-buildings',type:'fill-extrusion',source:'ofm-buildings','source-layer':'building',minzoom:14,filter:['!=',['get','hide_3d'],true],paint:{'fill-extrusion-color':['interpolate',['linear'],['coalesce',['get','render_height'],8],0,'#c8b797',12,'#d8c6a5',30,'#a89577',80,'#8b8276'],'fill-extrusion-height':['interpolate',['linear'],['zoom'],14,0,15,['coalesce',['get','render_height'],8]],'fill-extrusion-base':['coalesce',['get','render_min_height'],0],'fill-extrusion-opacity':0.96}},labelLayerId);
-   }catch(err){console.warn('3D building layer',err);toast('Карта загружена; слой 3D-зданий недоступен.');}
-   addLandmark('Регистан',places.registan.center);addLandmark('Гур-Эмир',places.gur.center);addLandmark('Шахи-Зинда',places.shah.center);addLandmark('Сиабский базар',places.siab.center);
-   spawnNPCs();spawnCars();$('loading').style.display='none';toast('Город загружен. Управляй джойстиком.');
-   map.on('moveend',updateLocationLabel);
- });
- map.on('error',e=>{console.warn('Map error',e.error||e);});
-}
-function spawnNPCs(){const offsets=[[35,20],[-55,22],[75,-44],[-90,-30],[22,100],[-35,-110],[120,65]];const colors=['#497e7a','#9b694c','#4d648d','#8f7751','#55704d','#865b79','#657a89'];
- offsets.forEach((o,i)=>{let c=shiftCoord(START,o[0],o[1]);const el=personElement(colors[i]);const m=new maplibregl.Marker({element:el,anchor:'bottom'}).setLngLat(c).addTo(map);npcMarkers.push(m);npcData.push({coord:c,dir:Math.random()*Math.PI*2,speed:.62+Math.random()*.28,change:0})});
-}
-function spawnCars(){
- const offsets=[[18,-24],[72,32],[-82,54],[104,-78]];const colors=['#bd4a37','#e0d3bd','#315e85','#777d78'];
- offsets.forEach((o,i)=>{const c=shiftCoord(START,o[0],o[1]);const el=carElement(colors[i]);const m=new maplibregl.Marker({element:el,anchor:'center'}).setLngLat(c).addTo(map);if(i===0){parkedCar={coord:c,marker:m,element:el,color:colors[i]}}});
-}
-function updateLocationLabel(){const c=map.getCenter();$('coords').textContent=`${c.lat.toFixed(4)}° N · ${c.lng.toFixed(4)}° E`}
-function updatePlayerIcon(){if(inCar){$('playerSvg').innerHTML='<ellipse cx="32" cy="82" rx="23" ry="5" fill="#000" opacity=".35"/><path d="M8 42 Q10 27 22 24 L43 24 Q54 28 57 42 L62 63 Q62 72 53 74 L11 74 Q2 71 3 62Z" fill="#b94b37" stroke="#f8d8b1" stroke-width="2"/><path d="M18 31 Q21 27 27 27 L40 27 Q47 28 50 35 L52 46 L13 46Z" fill="#a9c8cf" stroke="#26343c" stroke-width="2"/><circle cx="15" cy="67" r="6" fill="#14191d"/><circle cx="49" cy="67" r="6" fill="#14191d"/>';}else{$('playerSvg').innerHTML='<ellipse cx="32" cy="86" rx="17" ry="4" fill="#000" opacity=".38"/><path d="M20 60 L17 82 Q17 88 24 88 L29 65 M36 65 L40 87 Q47 90 49 84 L43 59" fill="#222b34" stroke="#111a20" stroke-width="2"/><path d="M18 33 Q32 25 46 33 L49 60 Q32 68 15 60Z" fill="#31566a" stroke="#d5e2e6" stroke-width="1.2"/><path d="M20 36 L9 57 Q7 62 12 64 Q16 65 19 60 L27 47 M44 36 L55 56 Q58 62 53 64 Q49 65 46 59 L38 47" fill="#bd805e" stroke="#9b644b" stroke-width="1.5"/><ellipse cx="32" cy="20" rx="12" ry="14" fill="#c98e6a" stroke="#875b45" stroke-width="1.4"/><path d="M20 18 Q20 3 33 4 Q47 5 45 20 L41 14 Q31 17 22 14Z" fill="#292b2d"/>'}
- $('mode').textContent=inCar?'ЗА РУЛЁМ':'ПЕШКОМ';$('enterCar').textContent=inCar?'Выйти из машины':'Сесть в машину';updatePlayerIcon();
-}
-
-async function initThreeCharacter(){
- const THREE=await import('https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js');
- const canvas=document.createElement('canvas');canvas.id='three-layer';document.body.appendChild(canvas);
- threeScene=new THREE.Scene();
- threeCamera=new THREE.PerspectiveCamera(34,innerWidth/innerHeight,0.1,80);
- threeCamera.position.set(0,2.65,8.4);threeCamera.lookAt(0,1,0);
- threeRenderer=new THREE.WebGLRenderer({canvas,alpha:true,antialias:true,powerPreference:'low-power'});
- threeRenderer.setPixelRatio(Math.min(devicePixelRatio||1,1.35));threeRenderer.setSize(innerWidth,innerHeight,false);
- threeRenderer.setClearColor(0,0);threeRenderer.outputColorSpace=THREE.SRGBColorSpace;
- threeRenderer.toneMapping=THREE.ACESFilmicToneMapping;
- threeScene.add(new THREE.HemisphereLight(0xe8f2ff,0x66513c,2));
- const sun=new THREE.DirectionalLight(0xffe4c2,2.3);sun.position.set(-3,7,5);threeScene.add(sun);
- const fill=new THREE.DirectionalLight(0x91b9d3,.75);fill.position.set(4,3,-4);threeScene.add(fill);
- const mat=(c,r=.82)=>new THREE.MeshStandardMaterial({color:c,roughness:r});
- const makeFabric=(base,accent)=>{const c=document.createElement('canvas');c.width=128;c.height=128;const x=c.getContext('2d');x.fillStyle=base;x.fillRect(0,0,128,128);for(let y=0;y<128;y+=8){x.fillStyle=accent;x.globalAlpha=.13;x.fillRect(0,y,128,2)}for(let i=0;i<90;i++){x.globalAlpha=.08;x.fillStyle=i%2?'#fff':'#000';x.fillRect((i*37)%128,(i*53)%128,2,2)}x.globalAlpha=1;const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(2,2);return new THREE.MeshStandardMaterial({map:t,roughness:.92})};
- const skin=mat(0xb97858),shirt=makeFabric('#284f68','#9cb7c4'),pants=makeFabric('#202b38','#82909a'),shoe=mat(0x151a20),hair=mat(0x202124),trim=mat(0xb6c5c8);
- const capsule=(r,l,m)=>new THREE.Mesh(new THREE.CapsuleGeometry(r,l,4,8),m);
- const sphere=(r,m)=>new THREE.Mesh(new THREE.SphereGeometry(r,12,10),m);
- playerRig=new THREE.Group();
- const shadow=new THREE.Mesh(new THREE.CircleGeometry(.48,20),new THREE.MeshBasicMaterial({color:0x071018,transparent:true,opacity:.3,depthWrite:false}));shadow.rotation.x=-Math.PI/2;shadow.position.y=.018;playerRig.add(shadow);
- const torso=capsule(.235,.48,shirt);torso.position.set(0,1.22,0);playerRig.add(torso);
- const waist=new THREE.Mesh(new THREE.CylinderGeometry(.19,.21,.22,10),pants);waist.position.set(0,.82,0);playerRig.add(waist);
- const neck=new THREE.Mesh(new THREE.CylinderGeometry(.075,.085,.15,8),skin);neck.position.set(0,1.58,0);playerRig.add(neck);
- const head=sphere(.19,skin);head.position.set(0,1.79,0);playerRig.add(head);
- const hairCap=new THREE.Mesh(new THREE.SphereGeometry(.197,12,8,0,Math.PI*2,0,Math.PI*.62),hair);hairCap.position.set(0,1.82,0);playerRig.add(hairCap);
- const backHair=new THREE.Mesh(new THREE.SphereGeometry(.17,10,8,0,Math.PI*2,Math.PI*.35,Math.PI*.45),hair);backHair.position.set(0,1.78,.025);playerRig.add(backHair);
- const collar=new THREE.Mesh(new THREE.TorusGeometry(.105,.018,6,12),trim);collar.position.set(0,1.48,-.015);playerRig.add(collar);
- const armPivots=[];
- for(const side of [-1,1]){
-  const shoulder=new THREE.Group();shoulder.position.set(side*.29,1.43,0);playerRig.add(shoulder);
-  const upper=capsule(.085,.27,shirt);upper.position.y=-.19;shoulder.add(upper);
-  const elbow=new THREE.Group();elbow.position.y=-.39;shoulder.add(elbow);
-  const lower=capsule(.072,.27,shirt);lower.position.y=-.18;elbow.add(lower);
-  const hand=sphere(.073,skin);hand.position.y=-.37;elbow.add(hand);armPivots.push({shoulder,elbow,side});
- }
- const legPivots=[];
- for(const side of [-1,1]){
-  const hip=new THREE.Group();hip.position.set(side*.125,.78,0);playerRig.add(hip);
-  const upper=capsule(.105,.34,pants);upper.position.y=-.22;hip.add(upper);
-  const knee=new THREE.Group();knee.position.y=-.4;hip.add(knee);
-  const lower=capsule(.078,.34,pants);lower.position.y=-.2;knee.add(lower);
-  const foot=new THREE.Mesh(new THREE.BoxGeometry(.17,.105,.29),shoe);foot.position.set(0,-.405,-.075);knee.add(foot);
-  legPivots.push({hip,knee,side});
- }
- threeScene.add(playerRig);
- carRig=new THREE.Group();
- const paint=mat(0xb64d36,.42),glass=new THREE.MeshStandardMaterial({color:0x9fc5d2,metalness:.12,roughness:.3});
- const body=new THREE.Mesh(new THREE.BoxGeometry(1.52,.43,2.65),paint);body.position.y=.48;carRig.add(body);
- const hood=new THREE.Mesh(new THREE.BoxGeometry(1.43,.16,.62),paint);hood.position.set(0,.69,-.91);carRig.add(hood);
- const cabin=new THREE.Mesh(new THREE.BoxGeometry(1.2,.58,1.38),paint);cabin.position.set(0,.91,.12);carRig.add(cabin);
- const wind=new THREE.Mesh(new THREE.BoxGeometry(1.08,.37,.035),glass);wind.position.set(0,.99,-.58);wind.rotation.x=-.18;carRig.add(wind);
- const rear=new THREE.Mesh(new THREE.BoxGeometry(1.06,.34,.035),glass);rear.position.set(0,.99,.83);rear.rotation.x=.18;carRig.add(rear);
- const roof=new THREE.Mesh(new THREE.BoxGeometry(1.13,.08,.95),paint);roof.position.set(0,1.22,.13);carRig.add(roof);
- const wheelGeo=new THREE.CylinderGeometry(.24,.24,.16,12);
- for(const x of [-.78,.78])for(const z of [-.83,.83]){const w=new THREE.Mesh(wheelGeo,shoe);w.rotation.z=Math.PI/2;w.position.set(x,.27,z);carRig.add(w);}
- const lamp=mat(0xf6e4b3,.35),tail=mat(0x9e2521,.4);
- for(const x of [-.49,.49]){const a=new THREE.Mesh(new THREE.BoxGeometry(.23,.1,.035),lamp);a.position.set(x,.55,-1.34);carRig.add(a);const b=new THREE.Mesh(new THREE.BoxGeometry(.2,.11,.035),tail);b.position.set(x,.54,1.34);carRig.add(b);}
- threeScene.add(carRig);playerRig.visible=!inCar;carRig.visible=inCar;
- rigParts={armPivots,legPivots,torso};document.body.classList.add('three-ready');
- addEventListener('resize',()=>{if(!threeRenderer)return;threeCamera.aspect=innerWidth/innerHeight;threeCamera.updateProjectionMatrix();threeRenderer.setSize(innerWidth,innerHeight,false);threeRenderer.setPixelRatio(Math.min(devicePixelRatio||1,1.35));});
- toast('3D-персонаж загружен. Джойстик — движение, кнопка — бег.');
-}
-function animateThreeCharacter(time,magnitude){
- if(!threeRenderer||!playerRig||!carRig||!rigParts)return;
- const moving=magnitude>.06&&!inCar,phase=time*.009*(runMode?1.65:1),swing=moving?Math.sin(phase)*(runMode?.72:.48):0;
- playerRig.visible=!inCar;carRig.visible=inCar;
- if(moving){playerRig.rotation.y=Math.atan2(-moveX,-moveY);playerRig.position.y=Math.abs(Math.cos(phase))*(runMode?.055:.028);}
- else playerRig.position.y=Math.sin(time*.0018)*.012;
- rigParts.legPivots.forEach(p=>{p.hip.rotation.x=moving?swing*p.side:0;p.knee.rotation.x=moving?Math.max(0,-swing*p.side)*.8:0;});
- rigParts.armPivots.forEach(p=>{p.shoulder.rotation.x=moving?-swing*p.side*.72:.035*p.side;p.elbow.rotation.x=moving?-.16:.04;});
- rigParts.torso.rotation.z=moving?Math.sin(phase*.5)*.025:0;
- threeRenderer.render(threeScene,threeCamera);
-}
-
-function enterExitCar(){if(!inCar){if(!parkedCar){toast('Рядом нет машины.');return}const dist=metersBetween(player,parkedCar.coord);if(dist>35){toast('Подойди ближе к красной машине.');return}inCar=true;parkedCar.marker.remove();toast('Ты сел в машину. Скорость увеличена.')}else{inCar=false;toast('Ты вышел из машины.')}if(playerRig)playerRig.visible=!inCar;if(carRig)carRig.visible=inCar;updatePlayerIcon()}
-$('enterCar').addEventListener('click',enterExitCar);
-$('runToggle').addEventListener('click',()=>{runMode=!runMode;$('runToggle').textContent=runMode?'Бежать: вкл.':'Бежать: выкл.';toast(runMode?'Режим бега включён.':'Режим ходьбы включён.')});
-$('jumpRegistan').addEventListener('click',()=>{map.easeTo({center:places.registan.center,zoom:17.2,pitch:65,duration:1100});toast('Направляемся к Регистану.');});
-document.querySelectorAll('.place').forEach(b=>b.addEventListener('click',()=>{const p=places[b.dataset.target];if(p){map.easeTo({center:p.center,zoom:p.zoom,pitch:63,duration:1000});toast(p.name)}}));
-const stick=$('stick'),nub=$('nub');function joy(e){const r=stick.getBoundingClientRect(),dx=e.clientX-(r.left+r.width/2),dy=e.clientY-(r.top+r.height/2),len=Math.hypot(dx,dy)||1,k=Math.min(1,43/len);moveX=dx/43*k;moveY=dy/43*k;nub.style.transform=`translate(${moveX*43}px,${moveY*43}px)`}function stopJoy(){moveX=moveY=0;nub.style.transform='translate(0,0)'}stick.addEventListener('pointerdown',e=>{stick.setPointerCapture(e.pointerId);joy(e)});stick.addEventListener('pointermove',e=>{if(e.buttons)joy(e)});stick.addEventListener('pointerup',stopJoy);stick.addEventListener('pointercancel',stopJoy);
-const look=$('look');look.addEventListener('pointerdown',e=>{look.setPointerCapture(e.pointerId);lookX=e.clientX});look.addEventListener('pointermove',e=>{if(lookX!==null){const dx=e.clientX-lookX;map.setBearing(map.getBearing()-dx*.42);lookX=e.clientX}});look.addEventListener('pointerup',()=>lookX=null);look.addEventListener('pointercancel',()=>lookX=null);
-function tick(t){const dt=Math.min((t-lastTick)/1000,.05);lastTick=t;if(map){const mag=Math.hypot(moveX,moveY);const bearing=map.getBearing()*Math.PI/180;const targetSpeed=inCar?10.5:(runMode?4.8:2.5);const targetX=mag>.06?moveX/mag*targetSpeed:0,targetY=mag>.06?-moveY/mag*targetSpeed:0;const accel=mag>.06?8.5:5.5;velocityX+=(targetX-velocityX)*Math.min(1,accel*dt);velocityY+=(targetY-velocityY)*Math.min(1,accel*dt);if(Math.abs(velocityX)<.025)velocityX=0;if(Math.abs(velocityY)<.025)velocityY=0;const east=velocityX*Math.cos(bearing)+velocityY*(-Math.sin(bearing));const north=velocityX*Math.sin(bearing)+velocityY*Math.cos(bearing);if(Math.abs(velocityX)+Math.abs(velocityY)>.03){player=shiftCoord(player,east*dt,north*dt);if(t-lastMove>55){map.jumpTo({center:player});lastMove=t}}}
- if(npcData.length&&t-npcMotion>1200){npcMotion=t;npcData.forEach((n,i)=>{if(Math.random()<.4)n.dir+=(Math.random()-.5)*1.7;const step=n.speed*1.2;n.coord=shiftCoord(n.coord,Math.cos(n.dir)*step,Math.sin(n.dir)*step);npcMarkers[i].setLngLat(n.coord)})}
- animateThreeCharacter(t,Math.hypot(moveX,moveY));
- requestAnimationFrame(tick)}
-$('rotateDismiss').addEventListener('click',()=>$('rotateNotice').style.display='none');
-$('fullscreenBtn').addEventListener('click',async()=>{try{if(!document.fullscreenElement)await document.documentElement.requestFullscreen();if(screen.orientation&&screen.orientation.lock)await screen.orientation.lock('landscape');toast('Горизонтальный режим включён.')}catch(e){toast('Поверни телефон горизонтально вручную.')}});
-loadScript(0).then(()=>{if(!window.maplibregl)throw new Error('MapLibre не загрузился');startMap();initThreeCharacter().catch(err=>{console.warn('3D character unavailable',err);toast('3D-модель не загрузилась; оставлен запасной маркер.')});requestAnimationFrame(tick)}).catch(err=>{$('loadingText').textContent='Не удалось загрузить 3D-карту. Проверь интернет и попробуй открыть страницу ещё раз.';$('error').style.display='block';$('error').textContent=err.message+' · Убедись, что GitHub Pages включён.'});
-})();
-</script>
-</body></html>
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#b8aa8d;font-family:system-ui,Arial;touch-action:none;color:#fff}canvas{display:block;width:100%;height:100%}
+#hud{position:fixed;inset:0;pointer-events:none}.panel{position:absolute;top:calc(env(safe-area-inset-top) + 10px);left:10px;background:#101b24dd;border:1px solid #ffffff30;border-radius:13px;padding:9px 12px;box-shadow:0 5px 20px #0004}.panel b{display:block;font-size:15px}.panel small{color:#c5d0d4;font-size:10px}.right{left:auto;right:10px;text-align:right}
+#stick{position:absolute;left:18px;bottom:calc(env(safe-area-inset-bottom) + 22px);width:132px;height:132px;border:2px solid #ffffff80;background:#15253277;border-radius:50%;pointer-events:auto;touch-action:none}#nub{position:absolute;width:52px;height:52px;left:38px;top:38px;border-radius:50%;background:linear-gradient(145deg,#fff,#9baab2);box-shadow:0 4px 14px #0008}
+#look{position:absolute;right:18px;bottom:calc(env(safe-area-inset-bottom) + 28px);width:112px;height:112px;border-radius:50%;border:1px dashed #ffffff90;background:#15253266;display:grid;place-content:center;text-align:center;font-size:11px;line-height:1.4;pointer-events:auto;touch-action:none}
+#buttons{position:absolute;right:18px;bottom:calc(env(safe-area-inset-bottom) + 154px);display:flex;flex-direction:column;gap:8px;pointer-events:auto}.btn{border:1px solid #ffffff45;background:#14232deF;color:#fff;border-radius:12px;padding:11px 14px;font-size:12px;font-weight:650;min-width:125px}.btn.gold{background:#a96d32}
+#tip{position:absolute;left:50%;top:calc(env(safe-area-inset-top) + 68px);transform:translateX(-50%);background:#101b24c9;padding:7px 12px;border-radius:20px;font-size:11px;white-space:nowrap}
+#loading{position:fixed;inset:0;background:linear-gradient(145deg,#172b36,#887b65);display:grid;place-items:center;z-index:5;text-align:center;padding:25px}#loading div{background:#101b24eF;padding:22px;border-radius:18px;max-width:320px}#loading b{font-size:21px;color:#f2d39d}#loading p{font-size:13px;color:#d8e0e3}
+@media(orientation:portrait){#tip:after{content:' · поверни телефон горизонтально'}}
+</style></head><body><div id="hud"><div class="panel"><b>GTA: SAMARKAND</b><small>Прототип 0.6 · вид от третьего лица</small></div><div class="panel right"><b id="area">САМАРКАНД</b><small id="status">ПЕШКОМ</small></div><div id="tip">Джойстик — движение · правая зона — камера</div><div id="stick"><div id="nub"></div></div><div id="look">ПОВОРОТ<br>КАМЕРЫ<br><small>проведи пальцем</small></div><div id="buttons"><button class="btn gold" id="run">Бежать: выкл.</button><button class="btn" id="registan">К Регистану</button><button class="btn" id="home">Центр города</button></div></div><div id="loading"><div><b>GTA: SAMARKAND</b><p>Создаём 3D-город и камеру от третьего лица…</p></div></div>
+<script type="module">
+import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js';
+const scene=new THREE.Scene();scene.background=new THREE.Color(0xb9c9c7);scene.fog=new THREE.Fog(0xb9c9c7,55,180);
+const camera=new THREE.PerspectiveCamera(62,innerWidth/innerHeight,.1,250);
+const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});renderer.setPixelRatio(Math.min(devicePixelRatio,1.6));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.15;document.body.appendChild(renderer.domElement);
+scene.add(new THREE.HemisphereLight(0xe7f1ff,0x77624b,2));const sun=new THREE.DirectionalLight(0xffe3bd,3);sun.position.set(-35,65,25);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);scene.add(sun);
+const mat=(c,r=.9)=>new THREE.MeshStandardMaterial({color:c,roughness:r});const sand=mat(0xc9b895),wall=mat(0xb69e78),dark=mat(0x665644),blue=mat(0x24536a),pants=mat(0x202a34),skin=mat(0xb97958),hair=mat(0x211f20),gold=mat(0xd5ad67),glass=mat(0x8fb7c2,.35);
+const ground=new THREE.Mesh(new THREE.PlaneGeometry(260,260),mat(0xb9c6a5));ground.rotation.x=-Math.PI/2;ground.receiveShadow=true;scene.add(ground);
+function box(parent,w,h,d,m,x,y,z){const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;parent.add(o);return o}
+function road(x,z,w,d){const r=new THREE.Mesh(new THREE.PlaneGeometry(w,d),mat(0x77766e));r.rotation.x=-Math.PI/2;r.position.set(x,.025,z);scene.add(r);for(let i=-Math.floor(w/8);i<Math.floor(w/8);i++){const line=new THREE.Mesh(new THREE.BoxGeometry(3,.035,.12),mat(0xe5d8b7));line.position.set(x+i*8,.05,z);scene.add(line)}}
+road(0,0,220,9);road(0,0,9,220);road(0,34,180,7);road(-34,0,7,180);
+function building(x,z,w,d,h,seed=0){const g=new THREE.Group();g.position.set(x,0,z);scene.add(g);const colors=[0xc9b99a,0xb9a583,0xd2c2a1,0xa99472];const body=mat(colors[seed%4]);box(g,w,h,d,body,0,h/2,0);box(g,w+1,.35,d+1,wall,0,h+.16,0);for(let yy=1.3;yy<h-0.2;yy+=2.1){for(let xx=-w/2+1;xx<w/2-.4;xx+=2.3){box(g,.75,1,.12,glass,xx,yy,d/2+.07);box(g,.9,.13,.18,dark,xx,yy+.52,d/2+.13)}}const roof=box(g,w*.55,.28,d*.55,wall,0,h+.38,0);roof.position.y=h+.38;return g}
+let seed=1;for(let x=-75;x<=75;x+=13)for(let z=-75;z<=75;z+=13){if(Math.abs(x)<13||Math.abs(z)<13||Math.hypot(x,z)<23)continue;building(x+(seed%3),z,w=7+(seed%3)*1.5,d=7+(seed%2)*2,h=4+(seed%4)*1.3,seed);seed++}
+function landmark(x,z){const g=new THREE.Group();g.position.set(x,0,z);scene.add(g);box(g,24,1.2,18,wall,0,.6,0);for(const s of [-1,1]){box(g,8,12,2,wall,s*8,7, -8);box(g,8,12,2,wall,s*8,7,8);box(g,2,15,2,gold,s*8,14,-8);const dome=new THREE.Mesh(new THREE.SphereGeometry(3,20,14,0,Math.PI*2,0,Math.PI/2),mat(0x287d83));dome.position.set(s*8,14,-8);g.add(dome)}box(g,8,10,2,wall,0,6,-8);box(g,8,10,2,wall,0,6,8);const sign=box(g,18,1,1,gold,0,12,-9);return g}
+landmark(0,-42);
+function makePerson(){const g=new THREE.Group();const torso=new THREE.Group();g.add(torso);const body=new THREE.Mesh(new THREE.CapsuleGeometry(.28,.55,5,10),blue);body.position.y=1.3;body.castShadow=true;torso.add(body);const head=new THREE.Mesh(new THREE.SphereGeometry(.2,16,12),skin);head.position.y=1.85;head.castShadow=true;torso.add(head);const cap=new THREE.Mesh(new THREE.SphereGeometry(.205,16,10,0,Math.PI*2,0,Math.PI*.58),hair);cap.position.y=1.9;torso.add(cap);const arms=[],legs=[];for(const s of [-1,1]){const a=new THREE.Group();a.position.set(s*.34,1.5,0);torso.add(a);const am=new THREE.Mesh(new THREE.CapsuleGeometry(.09,.48,4,8),blue);am.position.y=-.27;a.add(am);arms.push(a);const l=new THREE.Group();l.position.set(s*.14,.88,0);g.add(l);const lm=new THREE.Mesh(new THREE.CapsuleGeometry(.12,.48,4,8),pants);lm.position.y=-.28;lm.castShadow=true;l.add(lm);const foot=box(l,.19,.12,.32,dark,0,-.61,-.06);legs.push(l)}return {g,arms,legs,torso}}
+const actor=makePerson();scene.add(actor.g);actor.g.position.set(0,0,9);
+const npcs=[];for(let i=0;i<10;i++){const p=makePerson();p.g.scale.setScalar(.88);p.g.position.set((i%5-2)*8,0,-18-Math.floor(i/5)*10);scene.add(p.g);npcs.push(p)}
+const cars=[];for(let i=0;i<5;i++){const g=new THREE.Group();const paint=mat([0xa94d38,0x315b78,0xddd0b8,0x68736d,0x9a7a4c][i]);box(g,1.8,.55,3.6,paint,0,.65,0);box(g,1.45,.65,1.7,paint,0,1.2,-.1);box(g,1.3,.4,.04,glass,0,1.25,-.98);for(const x of [-.95,.95])for(const z of [-1.15,1.15]){const wh=new THREE.Mesh(new THREE.CylinderGeometry(.3,.3,.18,14),pants);wh.rotation.z=Math.PI/2;wh.position.set(x,.35,z);g.add(wh)}g.position.set(-12+i*6,.0,-5);scene.add(g);cars.push(g)}
+let yaw=0,pitch=.18,moveX=0,moveY=0,run=false,velocity=new THREE.Vector3(),last=performance.now(),phase=0;
+const stick=document.getElementById('stick'),nub=document.getElementById('nub');function joy(e){const r=stick.getBoundingClientRect(),dx=e.clientX-r.left-r.width/2,dy=e.clientY-r.top-r.height/2,l=Math.hypot(dx,dy)||1,k=Math.min(1,46/l);moveX=dx/l*k;moveY=dy/l*k;nub.style.transform=`translate(${moveX*46}px,${moveY*46}px)`}function stop(){moveX=moveY=0;nub.style.transform='translate(0,0)'}stick.addEventListener('pointerdown',e=>{stick.setPointerCapture(e.pointerId);joy(e)});stick.addEventListener('pointermove',e=>{if(e.buttons)joy(e)});stick.addEventListener('pointerup',stop);stick.addEventListener('pointercancel',stop);
+const look=document.getElementById('look');let lastX=null,lastY=null;look.addEventListener('pointerdown',e=>{look.setPointerCapture(e.pointerId);lastX=e.clientX;lastY=e.clientY});look.addEventListener('pointermove',e=>{if(lastX!==null){yaw-=(e.clientX-lastX)*.008;pitch=THREE.MathUtils.clamp(pitch+(e.clientY-lastY)*.004,-.05,.65);lastX=e.clientX;lastY=e.clientY}});function endLook(){lastX=lastY=null}look.addEventListener('pointerup',endLook);look.addEventListener('pointercancel',endLook);
+document.getElementById('run').onclick=()=>{run=!run;document.getElementById('run').textContent=run?'Бежать: вкл.':'Бежать: выкл.'};
+document.getElementById('registan').onclick=()=>{actor.g.position.set(0,0,-32);yaw=0;document.getElementById('area').textContent='РЕГИСТАН'};
+document.getElementById('home').onclick=()=>{actor.g.position.set(0,0,9);yaw=0;document.getElementById('area').textContent='САМАРКАНД'};
+function animate(t){requestAnimationFrame(animate);const dt=Math.min((t-last)/1000,.04);last=t;const input=new THREE.Vector3(moveX,0,-moveY);if(input.length()>1)input.normalize();input.applyAxisAngle(new THREE.Vector3(0,1,0),yaw);const speed=run?8:4.2;const target=input.multiplyScalar(speed);velocity.x+=(target.x-velocity.x)*Math.min(1,8*dt);velocity.z+=(target.z-velocity.z)*Math.min(1,8*dt);actor.g.position.addScaledVector(velocity,dt);actor.g.position.x=THREE.MathUtils.clamp(actor.g.position.x,-95,95);actor.g.position.z=THREE.MathUtils.clamp(actor.g.position.z,-95,95);const moving=Math.hypot(velocity.x,velocity.z)>.25;if(moving){actor.g.rotation.y=Math.atan2(velocity.x,velocity.z);phase+=dt*(run?12:8)}actor.legs.forEach((l,i)=>l.rotation.x=moving?Math.sin(phase+i*Math.PI)*.65:0);actor.arms.forEach((a,i)=>a.rotation.x=moving?-Math.sin(phase+i*Math.PI)*.5:0);const behind=new THREE.Vector3(Math.sin(yaw)*7,3.2+pitch*3,Math.cos(yaw)*7);const desired=actor.g.position.clone().add(behind);camera.position.lerp(desired,1-Math.pow(.001,dt));camera.lookAt(actor.g.position.x,1.25,actor.g.position.z);npcs.forEach((p,i)=>{p.g.position.x+=Math.sin(t*.0004+i)*dt*.35;p.g.rotation.y=Math.sin(t*.0005+i)*.25});renderer.render(scene,camera)}
+addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,1.6))});
+document.getElementById('loading').style.display='none';requestAnimationFrame(animate);
+</script></body></html>
