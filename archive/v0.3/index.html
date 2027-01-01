@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#101a22">
+<title>GTA: SAMARKAND — 0.3</title>
+<link rel="preconnect" href="https://tiles.openfreemap.org">
+<link rel="preconnect" href="https://unpkg.com">
+<link id="maplibre-css" rel="stylesheet" href="https://unpkg.com/maplibre-gl@5.6.2/dist/maplibre-gl.css">
+<style>
+:root{--glass:rgba(12,22,29,.88);--line:rgba(255,255,255,.17);--gold:#e5bd77;--mint:#70d6ae}
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#121d26;color:#fff;font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial;touch-action:none}
+#map{position:absolute;inset:0;background:#a9b9b1}
+.maplibregl-ctrl-attrib{font-size:9px!important;background:rgba(8,16,21,.72)!important;color:#e4e8e8!important}
+.maplibregl-ctrl-attrib a{color:#c7d8df!important}.maplibregl-ctrl-logo{display:none!important}
+#top{position:absolute;z-index:5;left:10px;right:10px;top:calc(env(safe-area-inset-top) + 10px);display:flex;align-items:flex-start;justify-content:space-between;gap:8px;pointer-events:none}
+.panel{background:var(--glass);border:1px solid var(--line);border-radius:13px;box-shadow:0 5px 20px #0004;backdrop-filter:blur(9px);padding:9px 11px;pointer-events:auto}
+#brand b{display:block;font-size:15px;letter-spacing:.6px}#brand small{display:block;color:#b9c5ca;font-size:10px;margin-top:2px}
+#state{font-size:11px;text-align:right;color:#d6e0e4;max-width:43%}#state strong{display:block;color:var(--mint);font-size:12px;margin-bottom:2px}
+#places{position:absolute;top:calc(env(safe-area-inset-top) + 76px);left:10px;right:10px;z-index:5;display:flex;gap:7px;overflow-x:auto;scrollbar-width:none;pointer-events:auto}#places::-webkit-scrollbar{display:none}
+.place{white-space:nowrap;border:1px solid var(--line);background:#101a22df;color:#fff;border-radius:999px;padding:8px 11px;font-size:11px;box-shadow:0 3px 12px #0003}
+#playerMarker{position:absolute;z-index:4;left:50%;top:50%;width:54px;height:78px;transform:translate(-50%,-54%);pointer-events:none;filter:drop-shadow(0 3px 5px #0008)}
+#playerMarker svg{width:100%;height:100%;overflow:visible}
+#stick{position:absolute;z-index:7;left:18px;bottom:calc(env(safe-area-inset-bottom) + 22px);width:128px;height:128px;border-radius:50%;background:#12212e72;border:2px solid #ffffff66;box-shadow:inset 0 0 18px #0005;touch-action:none}
+#nub{position:absolute;left:37px;top:37px;width:50px;height:50px;border-radius:50%;background:linear-gradient(145deg,#f4f6f2e8,#9aa9b2d9);border:1px solid #fff9;box-shadow:0 4px 12px #0006}
+#look{position:absolute;z-index:6;right:18px;bottom:calc(env(safe-area-inset-bottom) + 28px);width:108px;height:108px;border-radius:50%;background:#12212e55;border:1px dashed #ffffff70;color:#fff;text-align:center;display:grid;place-content:center;font-size:10px;line-height:1.4;touch-action:none}
+#actions{position:absolute;z-index:8;right:18px;bottom:calc(env(safe-area-inset-bottom) + 150px);display:flex;flex-direction:column;gap:8px;align-items:flex-end}
+.action{border:1px solid #ffffff35;background:#111e28eF;color:#fff;border-radius:12px;padding:10px 13px;font-size:12px;font-weight:650;box-shadow:0 4px 12px #0004;min-width:118px}.action.primary{background:#b77b36eF;border-color:#f1c47f}
+#toast{position:absolute;z-index:10;left:50%;top:calc(env(safe-area-inset-top) + 126px);transform:translateX(-50%);padding:9px 13px;background:#101a22ed;border:1px solid #ffffff2b;border-radius:12px;color:#fff;font-size:12px;max-width:88%;text-align:center;opacity:0;transition:opacity .2s;pointer-events:none}
+#loading{position:absolute;inset:0;z-index:20;background:linear-gradient(145deg,#172b36,#6b7d7b);display:flex;align-items:center;justify-content:center;text-align:center;padding:26px}
+#loading .card{max-width:340px;background:#101a22e8;border:1px solid #ffffff30;border-radius:18px;padding:22px;box-shadow:0 15px 50px #0005}#loading h1{font-size:22px;margin:0 0 8px;color:#f4d39c}#loading p{font-size:13px;line-height:1.5;color:#d7e0e3;margin:0}#loading .bar{height:5px;background:#ffffff24;border-radius:8px;margin-top:16px;overflow:hidden}#loading .bar i{display:block;width:45%;height:100%;background:#e5bd77;animation:load 1.2s infinite alternate}@keyframes load{to{width:95%}}
+#error{display:none;margin-top:12px;color:#ffd9a8;font-size:12px;line-height:1.4}
+.marker-npc{width:23px;height:39px;position:relative;filter:drop-shadow(0 2px 2px #0008)}.marker-npc .head{position:absolute;left:7px;top:0;width:10px;height:10px;border-radius:50%;background:#b97850;border:1px solid #f4c59d}.marker-npc .body{position:absolute;left:5px;top:10px;width:14px;height:16px;border-radius:5px 5px 3px 3px;background:var(--shirt,#497c78);border:1px solid #ffffff70}.marker-npc .legs:before,.marker-npc .legs:after{content:"";position:absolute;top:25px;width:5px;height:12px;background:#27333b;border-radius:0 0 3px 3px}.marker-npc .legs:before{left:6px}.marker-npc .legs:after{left:13px}
+.marker-car{width:38px;height:23px;filter:drop-shadow(0 2px 3px #0009)}.marker-car svg{width:100%;height:100%}
+.landmark{width:18px;height:18px;background:#e8bd72;border:3px solid #fff;border-radius:50%;box-shadow:0 0 0 5px #e8bd7240,0 2px 7px #0007}
+#legend{position:absolute;z-index:3;left:10px;bottom:calc(env(safe-area-inset-bottom) + 164px);background:#101a22c8;border:1px solid #ffffff22;border-radius:10px;padding:7px 9px;font-size:10px;color:#d9e1e4;max-width:160px}
+@media(min-width:700px){#stick{left:30px;bottom:28px}#look{right:30px;bottom:32px}#actions{right:30px;bottom:158px}#playerMarker{top:54%}}
+</style>
+</head>
+<body>
+<div id="map"></div>
+<div id="top">
+  <div id="brand" class="panel"><b>GTA: SAMARKAND</b><small>Прототип 0.3 · 3D-карта города</small></div>
+  <div id="state" class="panel"><strong id="mode">ПЕШКОМ</strong><span id="coords">Регистан · Самарканд</span></div>
+</div>
+<div id="places">
+  <button class="place" data-target="registan">Регистан</button>
+  <button class="place" data-target="gur">Гур-Эмир</button>
+  <button class="place" data-target="shah">Шахи-Зинда</button>
+  <button class="place" data-target="siab">Сиабский базар</button>
+</div>
+<div id="playerMarker" aria-hidden="true">
+<svg id="playerSvg" viewBox="0 0 64 92">
+ <ellipse cx="32" cy="86" rx="17" ry="4" fill="#000" opacity=".38"/>
+ <path d="M20 60 L17 82 Q17 88 24 88 L29 65 M36 65 L40 87 Q47 90 49 84 L43 59" fill="#222b34" stroke="#111a20" stroke-width="2"/>
+ <path d="M18 33 Q32 25 46 33 L49 60 Q32 68 15 60Z" fill="#31566a" stroke="#d5e2e6" stroke-width="1.2"/>
+ <path d="M20 36 L9 57 Q7 62 12 64 Q16 65 19 60 L27 47 M44 36 L55 56 Q58 62 53 64 Q49 65 46 59 L38 47" fill="#bd805e" stroke="#9b644b" stroke-width="1.5"/>
+ <ellipse cx="32" cy="20" rx="12" ry="14" fill="#c98e6a" stroke="#875b45" stroke-width="1.4"/>
+ <path d="M20 18 Q20 3 33 4 Q47 5 45 20 L41 14 Q31 17 22 14Z" fill="#292b2d"/>
+</svg></div>
+<div id="stick"><div id="nub"></div></div>
+<div id="look">ПОВОРОТ<br>КАМЕРЫ<br><small>проведи пальцем</small></div>
+<div id="actions"><button id="enterCar" class="action primary">Сесть в машину</button><button id="jumpRegistan" class="action">К Регистану</button></div>
+<div id="legend">3D-здания по карте · NPC и машины — игровые маркеры<br>© OpenStreetMap contributors · OpenFreeMap</div>
+<div id="toast"></div>
+<div id="loading"><div class="card"><h1>GTA: SAMARKAND</h1><p id="loadingText">Загружаем карту реального центра Самарканда и объёмные здания…</p><div class="bar"><i></i></div><div id="error"></div></div></div>
+<script>
+(function(){
+const MAPLIBRE_URLS=[
+ 'https://unpkg.com/maplibre-gl@5.6.2/dist/maplibre-gl.js',
+ 'https://cdn.jsdelivr.net/npm/maplibre-gl@5.6.2/dist/maplibre-gl.js'
+];
+const loadScript=(i)=>new Promise((resolve,reject)=>{if(i>=MAPLIBRE_URLS.length){reject(new Error('Не удалось загрузить библиотеку карты'));return;}const s=document.createElement('script');s.src=MAPLIBRE_URLS[i];s.onload=()=>resolve();s.onerror=()=>loadScript(i+1).then(resolve,reject);document.head.appendChild(s)});
+const START=[66.97556,39.65472];
+const places={
+ registan:{name:'Регистан',center:[66.97556,39.65472],zoom:17.2},
+ gur:{name:'Гур-Эмир',center:[66.969171,39.648571],zoom:17},
+ shah:{name:'Шахи-Зинда',center:[66.987811,39.661722],zoom:17},
+ siab:{name:'Сиабский базар',center:[66.9814,39.6601],zoom:16.8}
+};
+let map,player=[START[0]+0.00028,START[1]-0.0001],moveX=0,moveY=0,lookX=null,lastTick=performance.now(),lastMove=0,inCar=false,parkedCar,carMarker,npcMarkers=[],npcData=[],npcMotion=0;
+const $=id=>document.getElementById(id);
+function toast(msg){const el=$('toast');el.textContent=msg;el.style.opacity='1';clearTimeout(toast.t);toast.t=setTimeout(()=>el.style.opacity='0',2100)}
+function metersBetween(a,b){const lat=(a[1]+b[1])*Math.PI/360;const dx=(a[0]-b[0])*111320*Math.cos(lat),dy=(a[1]-b[1])*111320;return Math.hypot(dx,dy)}
+function shiftCoord(coord,east,north){const lat=coord[1],cos=Math.cos(lat*Math.PI/180);return [coord[0]+east/(111320*cos),coord[1]+north/111320]}
+function personElement(color){const e=document.createElement('div');e.className='marker-npc';e.style.setProperty('--shirt',color);e.innerHTML='<i class="head"></i><i class="body"></i><i class="legs"></i>';return e}
+function carElement(color='#bd4a37'){const e=document.createElement('div');e.className='marker-car';e.innerHTML=`<svg viewBox="0 0 84 48"><path d="M9 14 Q13 7 22 7 L62 7 Q71 7 75 16 L81 21 L81 39 Q81 43 76 43 L8 43 Q3 43 3 38 L3 24Z" fill="#171c20"/><path d="M17 15 Q20 10 27 10 L58 10 Q65 10 68 16 L72 23 L12 23Z" fill="${color}" stroke="#f6d8b0" stroke-width="1.5"/><path d="M22 13 L33 13 L33 21 L15 21Z M37 13 L57 13 Q62 13 65 21 L37 21Z" fill="#9fc4ce"/><path d="M6 27 L13 27 L13 34 L6 34 M71 27 L78 27 L78 34 L71 34" fill="#f1dba9"/><circle cx="19" cy="40" r="6" fill="#101316"/><circle cx="65" cy="40" r="6" fill="#101316"/></svg>`;return e}
+function addLandmark(name,coord){const el=document.createElement('div');el.className='landmark';el.title=name;new maplibregl.Marker({element:el,anchor:'center'}).setLngLat(coord).setPopup(new maplibregl.Popup({offset:12}).setText(name)).addTo(map)}
+function startMap(){
+ map=new maplibregl.Map({container:'map',style:'https://tiles.openfreemap.org/styles/liberty',center:player,zoom:16.7,pitch:62,bearing:-18,antialias:true, attributionControl:true, maxPitch:75, minZoom:13, maxZoom:19, cooperativeGestures:false});
+ map.on('load',()=>{
+   try{
+     map.addSource('ofm-buildings',{type:'vector',url:'https://tiles.openfreemap.org/planet'});
+     const layers=map.getStyle().layers||[];let labelLayerId;for(const l of layers){if(l.type==='symbol'&&l.layout&&l.layout['text-field']){labelLayerId=l.id;break}}
+     map.addLayer({id:'samarkand-3d-buildings',type:'fill-extrusion',source:'ofm-buildings','source-layer':'building',minzoom:14,filter:['!=',['get','hide_3d'],true],paint:{'fill-extrusion-color':['interpolate',['linear'],['coalesce',['get','render_height'],8],0,'#c8b797',12,'#d8c6a5',30,'#a89577',80,'#8b8276'],'fill-extrusion-height':['interpolate',['linear'],['zoom'],14,0,15,['coalesce',['get','render_height'],8]],'fill-extrusion-base':['coalesce',['get','render_min_height'],0],'fill-extrusion-opacity':0.96}},labelLayerId);
+   }catch(err){console.warn('3D building layer',err);toast('Карта загружена; слой 3D-зданий недоступен.');}
+   addLandmark('Регистан',places.registan.center);addLandmark('Гур-Эмир',places.gur.center);addLandmark('Шахи-Зинда',places.shah.center);addLandmark('Сиабский базар',places.siab.center);
+   spawnNPCs();spawnCars();$('loading').style.display='none';toast('Город загружен. Управляй джойстиком.');
+   map.on('moveend',updateLocationLabel);
+ });
+ map.on('error',e=>{console.warn('Map error',e.error||e);});
+}
+function spawnNPCs(){const offsets=[[35,20],[-55,22],[75,-44],[-90,-30],[22,100],[-35,-110],[120,65]];const colors=['#497e7a','#9b694c','#4d648d','#8f7751','#55704d','#865b79','#657a89'];
+ offsets.forEach((o,i)=>{let c=shiftCoord(START,o[0],o[1]);const el=personElement(colors[i]);const m=new maplibregl.Marker({element:el,anchor:'bottom'}).setLngLat(c).addTo(map);npcMarkers.push(m);npcData.push({coord:c,dir:Math.random()*Math.PI*2,speed:.62+Math.random()*.28,change:0})});
+}
+function spawnCars(){
+ const offsets=[[18,-24],[72,32],[-82,54],[104,-78]];const colors=['#bd4a37','#e0d3bd','#315e85','#777d78'];
+ offsets.forEach((o,i)=>{const c=shiftCoord(START,o[0],o[1]);const el=carElement(colors[i]);const m=new maplibregl.Marker({element:el,anchor:'center'}).setLngLat(c).addTo(map);if(i===0){parkedCar={coord:c,marker:m,element:el,color:colors[i]}}});
+}
+function updateLocationLabel(){const c=map.getCenter();$('coords').textContent=`${c.lat.toFixed(4)}° N · ${c.lng.toFixed(4)}° E`}
+function updatePlayerIcon(){if(inCar){$('playerSvg').innerHTML='<ellipse cx="32" cy="82" rx="23" ry="5" fill="#000" opacity=".35"/><path d="M8 42 Q10 27 22 24 L43 24 Q54 28 57 42 L62 63 Q62 72 53 74 L11 74 Q2 71 3 62Z" fill="#b94b37" stroke="#f8d8b1" stroke-width="2"/><path d="M18 31 Q21 27 27 27 L40 27 Q47 28 50 35 L52 46 L13 46Z" fill="#a9c8cf" stroke="#26343c" stroke-width="2"/><circle cx="15" cy="67" r="6" fill="#14191d"/><circle cx="49" cy="67" r="6" fill="#14191d"/>';}else{$('playerSvg').innerHTML='<ellipse cx="32" cy="86" rx="17" ry="4" fill="#000" opacity=".38"/><path d="M20 60 L17 82 Q17 88 24 88 L29 65 M36 65 L40 87 Q47 90 49 84 L43 59" fill="#222b34" stroke="#111a20" stroke-width="2"/><path d="M18 33 Q32 25 46 33 L49 60 Q32 68 15 60Z" fill="#31566a" stroke="#d5e2e6" stroke-width="1.2"/><path d="M20 36 L9 57 Q7 62 12 64 Q16 65 19 60 L27 47 M44 36 L55 56 Q58 62 53 64 Q49 65 46 59 L38 47" fill="#bd805e" stroke="#9b644b" stroke-width="1.5"/><ellipse cx="32" cy="20" rx="12" ry="14" fill="#c98e6a" stroke="#875b45" stroke-width="1.4"/><path d="M20 18 Q20 3 33 4 Q47 5 45 20 L41 14 Q31 17 22 14Z" fill="#292b2d"/>'}
+ $('mode').textContent=inCar?'ЗА РУЛЁМ':'ПЕШКОМ';$('enterCar').textContent=inCar?'Выйти из машины':'Сесть в машину';updatePlayerIcon();
+}
+function enterExitCar(){if(!inCar){if(!parkedCar){toast('Рядом нет машины.');return}const dist=metersBetween(player,parkedCar.coord);if(dist>35){toast('Подойди ближе к красной машине.');return}inCar=true;parkedCar.marker.remove();toast('Ты сел в машину. Скорость увеличена.')}else{inCar=false;toast('Ты вышел из машины.')}updatePlayerIcon()}
+$('enterCar').addEventListener('click',enterExitCar);
+$('jumpRegistan').addEventListener('click',()=>{map.easeTo({center:places.registan.center,zoom:17.2,pitch:65,duration:1100});toast('Направляемся к Регистану.');});
+document.querySelectorAll('.place').forEach(b=>b.addEventListener('click',()=>{const p=places[b.dataset.target];if(p){map.easeTo({center:p.center,zoom:p.zoom,pitch:63,duration:1000});toast(p.name)}}));
+const stick=$('stick'),nub=$('nub');function joy(e){const r=stick.getBoundingClientRect(),dx=e.clientX-(r.left+r.width/2),dy=e.clientY-(r.top+r.height/2),len=Math.hypot(dx,dy)||1,k=Math.min(1,43/len);moveX=dx/43*k;moveY=dy/43*k;nub.style.transform=`translate(${moveX*43}px,${moveY*43}px)`}function stopJoy(){moveX=moveY=0;nub.style.transform='translate(0,0)'}stick.addEventListener('pointerdown',e=>{stick.setPointerCapture(e.pointerId);joy(e)});stick.addEventListener('pointermove',e=>{if(e.buttons)joy(e)});stick.addEventListener('pointerup',stopJoy);stick.addEventListener('pointercancel',stopJoy);
+const look=$('look');look.addEventListener('pointerdown',e=>{look.setPointerCapture(e.pointerId);lookX=e.clientX});look.addEventListener('pointermove',e=>{if(lookX!==null){const dx=e.clientX-lookX;map.setBearing(map.getBearing()-dx*.42);lookX=e.clientX}});look.addEventListener('pointerup',()=>lookX=null);look.addEventListener('pointercancel',()=>lookX=null);
+function tick(t){const dt=Math.min((t-lastTick)/1000,.05);lastTick=t;if(map){const mag=Math.hypot(moveX,moveY);if(mag>.06){const bearing=map.getBearing()*Math.PI/180,screenX=moveX/mag,screenNorth=-moveY/mag;const east=screenX*Math.cos(bearing)+screenNorth*(-Math.sin(bearing));const north=screenX*Math.sin(bearing)+screenNorth*Math.cos(bearing);const speed=inCar?11:2.7;player=shiftCoord(player,east*speed*dt,north*speed*dt);if(t-lastMove>55){map.jumpTo({center:player});lastMove=t}}}
+ if(npcData.length&&t-npcMotion>1200){npcMotion=t;npcData.forEach((n,i)=>{if(Math.random()<.4)n.dir+=(Math.random()-.5)*1.7;const step=n.speed*1.2;n.coord=shiftCoord(n.coord,Math.cos(n.dir)*step,Math.sin(n.dir)*step);npcMarkers[i].setLngLat(n.coord)})}
+ requestAnimationFrame(tick)}
+loadScript(0).then(()=>{if(!window.maplibregl)throw new Error('MapLibre не загрузился');startMap();requestAnimationFrame(tick)}).catch(err=>{$('loadingText').textContent='Не удалось загрузить 3D-карту. Проверь интернет и попробуй открыть страницу ещё раз.';$('error').style.display='block';$('error').textContent=err.message+' · Убедись, что GitHub Pages включён.'});
+})();
+</script>
+</body></html>
