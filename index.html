@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="theme-color" content="#17232b"><title>GTA: SAMARKAND — 0.6</title>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="theme-color" content="#17232b"><title>GTA: SAMARKAND — 0.7</title>
 <style>
 *{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#b8aa8d;font-family:system-ui,Arial;touch-action:none;color:#fff}canvas{display:block;width:100%;height:100%}
 #hud{position:fixed;inset:0;pointer-events:none}.panel{position:absolute;top:calc(env(safe-area-inset-top) + 10px);left:10px;background:#101b24dd;border:1px solid #ffffff30;border-radius:13px;padding:9px 12px;box-shadow:0 5px 20px #0004}.panel b{display:block;font-size:15px}.panel small{color:#c5d0d4;font-size:10px}.right{left:auto;right:10px;text-align:right}
@@ -9,7 +9,14 @@
 #tip{position:absolute;left:50%;top:calc(env(safe-area-inset-top) + 68px);transform:translateX(-50%);background:#101b24c9;padding:7px 12px;border-radius:20px;font-size:11px;white-space:nowrap}
 #loading{position:fixed;inset:0;background:linear-gradient(145deg,#172b36,#887b65);display:grid;place-items:center;z-index:5;text-align:center;padding:25px}#loading div{background:#101b24eF;padding:22px;border-radius:18px;max-width:320px}#loading b{font-size:21px;color:#f2d39d}#loading p{font-size:13px;color:#d8e0e3}
 @media(orientation:portrait){#tip:after{content:' · поверни телефон горизонтально'}}
-</style></head><body><div id="hud"><div class="panel"><b>GTA: SAMARKAND</b><small>Прототип 0.6 · вид от третьего лица</small></div><div class="panel right"><b id="area">САМАРКАНД</b><small id="status">ПЕШКОМ</small></div><div id="tip">Джойстик — движение · правая зона — камера</div><div id="stick"><div id="nub"></div></div><div id="look">ПОВОРОТ<br>КАМЕРЫ<br><small>проведи пальцем</small></div><div id="buttons"><button class="btn gold" id="run">Бежать: выкл.</button><button class="btn" id="registan">К Регистану</button><button class="btn" id="home">Центр города</button></div></div><div id="loading"><div><b>GTA: SAMARKAND</b><p>Создаём 3D-город и камеру от третьего лица…</p></div></div>
+
+#talk{display:none;background:#236b58}#talk.visible{display:block}
+#dialogue{position:absolute;left:50%;bottom:calc(env(safe-area-inset-bottom) + 18px);transform:translateX(-50%);width:min(92vw,430px);background:#101b24f2;border:1px solid #ffffff55;border-radius:16px;padding:13px;box-shadow:0 10px 32px #0008;pointer-events:auto}
+#dialogue.hidden{display:none}.dialogHead{display:flex;align-items:center;justify-content:space-between;gap:12px}.dialogHead b{font-size:14px;color:#f2d39d}.dialogHead button{border:0;background:#ffffff20;color:#fff;border-radius:9px;padding:6px 11px;font-size:18px}
+#dText{font-size:13px;line-height:1.4;margin:9px 0 11px;color:#e9eff1;min-height:35px}
+#dChoices{display:flex;gap:7px;flex-wrap:wrap}#dChoices button,#dSend{border:1px solid #ffffff3d;background:#284555;color:#fff;border-radius:10px;padding:9px 10px;font-size:11px}
+#askRow{display:flex;gap:7px;margin-top:10px}#dAsk{min-width:0;flex:1;border:1px solid #ffffff35;background:#ffffff12;color:#fff;border-radius:10px;padding:10px;font-size:12px}#dAsk::placeholder{color:#b8c3c8}
+</style></head><body><div id="hud"><div class="panel"><b>GTA: SAMARKAND</b><small>Прототип 0.7 · NPC с поведением и диалогами</small></div><div class="panel right"><b id="area">САМАРКАНД</b><small id="status">ПЕШКОМ</small></div><div id="tip">Джойстик — движение · правая зона — камера</div><div id="stick"><div id="nub"></div></div><div id="look">ПОВОРОТ<br>КАМЕРЫ<br><small>проведи пальцем</small></div><div id="buttons"><button class="btn gold" id="run">Бежать: выкл.</button><button class="btn" id="registan">К Регистану</button><button class="btn" id="home">Центр города</button><button class="btn" id="talk">Поговорить</button></div><div id="dialogue" class="hidden"><div class="dialogHead"><b id="dName">Житель Самарканда</b><button id="dClose" aria-label="Закрыть">×</button></div><p id="dText">Привет!</p><div id="dChoices"><button data-topic="registan">Где Регистан?</button><button data-topic="center">Где центр?</button><button data-topic="cars">Что с машинами?</button><button data-topic="bye">Пока</button></div><div id="askRow"><input id="dAsk" maxlength="90" placeholder="Напиши вопрос…"><button id="dSend">➤</button></div></div></div><div id="loading"><div><b>GTA: SAMARKAND</b><p>Создаём 3D-город и камеру от третьего лица…</p></div></div>
 <script type="module">
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js';
 const scene=new THREE.Scene();scene.background=new THREE.Color(0xb9c9c7);scene.fog=new THREE.Fog(0xb9c9c7,55,180);
@@ -27,7 +34,20 @@ function landmark(x,z){const g=new THREE.Group();g.position.set(x,0,z);scene.add
 landmark(0,-42);
 function makePerson(){const g=new THREE.Group();const torso=new THREE.Group();g.add(torso);const body=new THREE.Mesh(new THREE.CapsuleGeometry(.28,.55,5,10),blue);body.position.y=1.3;body.castShadow=true;torso.add(body);const head=new THREE.Mesh(new THREE.SphereGeometry(.2,16,12),skin);head.position.y=1.85;head.castShadow=true;torso.add(head);const cap=new THREE.Mesh(new THREE.SphereGeometry(.205,16,10,0,Math.PI*2,0,Math.PI*.58),hair);cap.position.y=1.9;torso.add(cap);const arms=[],legs=[];for(const s of [-1,1]){const a=new THREE.Group();a.position.set(s*.34,1.5,0);torso.add(a);const am=new THREE.Mesh(new THREE.CapsuleGeometry(.09,.48,4,8),blue);am.position.y=-.27;a.add(am);arms.push(a);const l=new THREE.Group();l.position.set(s*.14,.88,0);g.add(l);const lm=new THREE.Mesh(new THREE.CapsuleGeometry(.12,.48,4,8),pants);lm.position.y=-.28;lm.castShadow=true;l.add(lm);const foot=box(l,.19,.12,.32,dark,0,-.61,-.06);legs.push(l)}return {g,arms,legs,torso}}
 const actor=makePerson();scene.add(actor.g);actor.g.position.set(0,0,9);
-const npcs=[];for(let i=0;i<10;i++){const p=makePerson();p.g.scale.setScalar(.88);p.g.position.set((i%5-2)*8,0,-18-Math.floor(i/5)*10);scene.add(p.g);npcs.push(p)}
+const npcProfiles=[
+{name:'Алишер',role:'Студент',hello:'Салом! Я Алишер, учусь неподалёку.'},
+{name:'Малика',role:'Местная жительница',hello:'Здравствуйте! Добро пожаловать в Самарканд.'},
+{name:'Бекзод',role:'Водитель',hello:'Привет! Пока машины здесь только для декора.'},
+{name:'Сардор',role:'Продавец',hello:'Ассалом алейкум! Хорошего дня.'},
+{name:'Дилшод',role:'Студент',hello:'Привет! Ты впервые в этом районе?'},
+{name:'Фаррух',role:'Местный житель',hello:'Салом! Могу подсказать дорогу.'},
+{name:'Зарина',role:'Гид',hello:'Здравствуйте! В Самарканде много интересных мест.'},
+{name:'Рустам',role:'Рабочий',hello:'Привет! На улицах ещё идут строительные работы.'},
+{name:'Азиз',role:'Спортсмен',hello:'Салом! Отличный день для прогулки.'},
+{name:'Шахноза',role:'Местная жительница',hello:'Здравствуйте! Рада видеть гостей города.'}
+];
+const npcs=[];for(let i=0;i<10;i++){const p=makePerson();p.g.scale.setScalar(.88);p.g.position.set((i%5-2)*8,0,-18-Math.floor(i/5)*10);scene.add(p.g);p.brain={...npcProfiles[i],state:'wander',home:p.g.position.clone(),target:p.g.position.clone(),phase:Math.random()*6.28};npcs.push(p)}
+function chooseNpcTarget(brain){brain.target.set(THREE.MathUtils.clamp(brain.home.x+(Math.random()-.5)*13,-23,23),0,THREE.MathUtils.clamp(brain.home.z+(Math.random()-.5)*10,-36,-9))}
 const cars=[];for(let i=0;i<5;i++){const g=new THREE.Group();const paint=mat([0xa94d38,0x315b78,0xddd0b8,0x68736d,0x9a7a4c][i]);box(g,1.8,.55,3.6,paint,0,.65,0);box(g,1.45,.65,1.7,paint,0,1.2,-.1);box(g,1.3,.4,.04,glass,0,1.25,-.98);for(const x of [-.95,.95])for(const z of [-1.15,1.15]){const wh=new THREE.Mesh(new THREE.CylinderGeometry(.3,.3,.18,14),pants);wh.rotation.z=Math.PI/2;wh.position.set(x,.35,z);g.add(wh)}g.position.set(-12+i*6,.0,-5);scene.add(g);cars.push(g)}
 let yaw=0,pitch=.18,moveX=0,moveY=0,run=false,velocity=new THREE.Vector3(),last=performance.now(),phase=0;
 const stick=document.getElementById('stick'),nub=document.getElementById('nub');function joy(e){const r=stick.getBoundingClientRect(),dx=e.clientX-r.left-r.width/2,dy=e.clientY-r.top-r.height/2,l=Math.hypot(dx,dy)||1,k=Math.min(1,46/l);moveX=dx/l*k;moveY=dy/l*k;nub.style.transform=`translate(${moveX*46}px,${moveY*46}px)`}function stop(){moveX=moveY=0;nub.style.transform='translate(0,0)'}stick.addEventListener('pointerdown',e=>{stick.setPointerCapture(e.pointerId);joy(e)});stick.addEventListener('pointermove',e=>{if(e.buttons)joy(e)});stick.addEventListener('pointerup',stop);stick.addEventListener('pointercancel',stop);
@@ -35,7 +55,36 @@ const look=document.getElementById('look');let lastX=null,lastY=null;look.addEve
 document.getElementById('run').onclick=()=>{run=!run;document.getElementById('run').textContent=run?'Бежать: вкл.':'Бежать: выкл.'};
 document.getElementById('registan').onclick=()=>{actor.g.position.set(0,0,-32);yaw=0;document.getElementById('area').textContent='РЕГИСТАН'};
 document.getElementById('home').onclick=()=>{actor.g.position.set(0,0,9);yaw=0;document.getElementById('area').textContent='САМАРКАНД'};
-function animate(t){requestAnimationFrame(animate);const dt=Math.min((t-last)/1000,.04);last=t;const input=new THREE.Vector3(moveX,0,-moveY);if(input.length()>1)input.normalize();input.applyAxisAngle(new THREE.Vector3(0,1,0),yaw);const speed=run?8:4.2;const target=input.multiplyScalar(speed);velocity.x+=(target.x-velocity.x)*Math.min(1,8*dt);velocity.z+=(target.z-velocity.z)*Math.min(1,8*dt);actor.g.position.addScaledVector(velocity,dt);actor.g.position.x=THREE.MathUtils.clamp(actor.g.position.x,-95,95);actor.g.position.z=THREE.MathUtils.clamp(actor.g.position.z,-95,95);const moving=Math.hypot(velocity.x,velocity.z)>.25;if(moving){actor.g.rotation.y=Math.atan2(velocity.x,velocity.z);phase+=dt*(run?12:8)}actor.legs.forEach((l,i)=>l.rotation.x=moving?Math.sin(phase+i*Math.PI)*.65:0);actor.arms.forEach((a,i)=>a.rotation.x=moving?-Math.sin(phase+i*Math.PI)*.5:0);const behind=new THREE.Vector3(Math.sin(yaw)*7,3.2+pitch*3,Math.cos(yaw)*7);const desired=actor.g.position.clone().add(behind);camera.position.lerp(desired,1-Math.pow(.001,dt));camera.lookAt(actor.g.position.x,1.25,actor.g.position.z);npcs.forEach((p,i)=>{p.g.position.x+=Math.sin(t*.0004+i)*dt*.35;p.g.rotation.y=Math.sin(t*.0005+i)*.25});renderer.render(scene,camera)}
+let nearbyNPC=null,currentNPC=null,dialogueOpen=false;
+const talkButton=document.getElementById('talk'),dialogue=document.getElementById('dialogue'),dName=document.getElementById('dName'),dText=document.getElementById('dText'),dAsk=document.getElementById('dAsk'),dChoices=document.getElementById('dChoices');
+function showDialogue(p){if(!p)return;currentNPC=p;dialogueOpen=true;dName.textContent=p.brain.name+' · '+p.brain.role;dText.textContent=p.brain.hello;dialogue.classList.remove('hidden');dAsk.value='';}
+function closeDialogue(){dialogueOpen=false;currentNPC=null;dialogue.classList.add('hidden');dAsk.blur();}
+function answerNpc(raw){if(!currentNPC)return;const q=raw.toLowerCase();const role=currentNPC.brain.role;let answer;
+if(q.includes('регистан')||q.includes('площад'))answer='Регистан находится впереди, к северу отсюда. Иди по главной улице — увидишь большую площадь.';
+else if(q.includes('центр')||q.includes('город'))answer='Ты уже в центральной части Самарканда. Осмотрись вокруг и прогуляйся по главной улице.';
+else if(q.includes('машин')||q.includes('авто')||q.includes('вод'))answer='Машины пока стоят как декорации. Управление автомобилями добавим в одном из следующих обновлений.';
+else if(q.includes('работ')||q.includes('дел'))answer=role==='Продавец'?'Я работаю здесь и встречаю гостей города.': 'Сейчас просто занимаюсь своими делами. В городе ещё многое строится.';
+else if(q.includes('привет')||q.includes('салом')||q.includes('здрав'))answer='И тебе привет! Приятной прогулки по Самарканду.';
+else if(q.includes('кто')||q.includes('зовут')||q.includes('имя'))answer='Меня зовут '+currentNPC.brain.name+'. Я — '+role.toLowerCase()+'.';
+else answer='Пока я знаю не так много. Попробуй спросить про Регистан, центр города или машины.';
+dText.textContent=answer;}
+document.getElementById('dClose').onclick=closeDialogue;
+talkButton.onclick=()=>showDialogue(nearbyNPC);
+dChoices.addEventListener('click',e=>{const b=e.target.closest('button[data-topic]');if(!b||!currentNPC)return;const topic=b.dataset.topic;if(topic==='bye'){closeDialogue();return;}answerNpc(topic==='registan'?'Где находится Регистан?':topic==='center'?'Где центр города?':'Что с машинами?');});
+function sendNpcQuestion(){const q=dAsk.value.trim();if(q){answerNpc(q);dAsk.value='';}}
+document.getElementById('dSend').onclick=sendNpcQuestion;dAsk.addEventListener('keydown',e=>{if(e.key==='Enter')sendNpcQuestion();});
+function animate(t){requestAnimationFrame(animate);const dt=Math.min((t-last)/1000,.04);last=t;const input=new THREE.Vector3(moveX,0,-moveY);if(input.length()>1)input.normalize();input.applyAxisAngle(new THREE.Vector3(0,1,0),yaw);const speed=run?8:4.2;const target=input.multiplyScalar(speed);velocity.x+=(target.x-velocity.x)*Math.min(1,8*dt);velocity.z+=(target.z-velocity.z)*Math.min(1,8*dt);actor.g.position.addScaledVector(velocity,dt);actor.g.position.x=THREE.MathUtils.clamp(actor.g.position.x,-95,95);actor.g.position.z=THREE.MathUtils.clamp(actor.g.position.z,-95,95);const moving=Math.hypot(velocity.x,velocity.z)>.25;if(moving){actor.g.rotation.y=Math.atan2(velocity.x,velocity.z);phase+=dt*(run?12:8)}actor.legs.forEach((l,i)=>l.rotation.x=moving?Math.sin(phase+i*Math.PI)*.65:0);actor.arms.forEach((a,i)=>a.rotation.x=moving?-Math.sin(phase+i*Math.PI)*.5:0);const behind=new THREE.Vector3(Math.sin(yaw)*7,3.2+pitch*3,Math.cos(yaw)*7);const desired=actor.g.position.clone().add(behind);camera.position.lerp(desired,1-Math.pow(.001,dt));camera.lookAt(actor.g.position.x,1.25,actor.g.position.z);let closest=null,closestDistance=5.2;
+npcs.forEach((p,i)=>{const brain=p.brain;const dx=actor.g.position.x-p.g.position.x,dz=actor.g.position.z-p.g.position.z,dist=Math.hypot(dx,dz);
+if(dist<closestDistance){closest=p;closestDistance=dist;}
+if(dist<5.2){brain.state='notice';p.g.rotation.y=Math.atan2(dx,dz);p.legs.forEach(l=>l.rotation.x=0);p.arms.forEach(a=>a.rotation.x=0);}
+else{if(brain.state==='notice'){brain.state='wander';chooseNpcTarget(brain);}
+const tx=brain.target.x-p.g.position.x,tz=brain.target.z-p.g.position.z,len=Math.hypot(tx,tz);
+if(len<.65)chooseNpcTarget(brain);else{const step=Math.min(len,1.05*dt);p.g.position.x+=tx/len*step;p.g.position.z+=tz/len*step;p.g.rotation.y=Math.atan2(tx,tz);brain.phase+=dt*5;p.legs.forEach((l,j)=>l.rotation.x=Math.sin(brain.phase+j*Math.PI)*.38);p.arms.forEach((a,j)=>a.rotation.x=-Math.sin(brain.phase+j*Math.PI)*.28);}}
+});
+nearbyNPC=closest;
+talkButton.classList.toggle('visible',!!closest&&!dialogueOpen);
+if(closest&&!dialogueOpen)document.getElementById('status').textContent='РЯДОМ: '+closest.brain.name.toUpperCase();
+else if(!dialogueOpen)document.getElementById('status').textContent=moving?(run?'БЕГ':'ИДЁТ'):'ПЕШКОМ';renderer.render(scene,camera)}
 addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,1.6))});
 document.getElementById('loading').style.display='none';requestAnimationFrame(animate);
 </script></body></html>
