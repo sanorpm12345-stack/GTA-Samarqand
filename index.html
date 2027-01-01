@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#101a22">
-<title>GTA: SAMARKAND — 0.4</title>
+<title>GTA: SAMARKAND — 0.5</title>
 <link rel="preconnect" href="https://tiles.openfreemap.org">
 <link rel="preconnect" href="https://unpkg.com">
 <link id="maplibre-css" rel="stylesheet" href="https://unpkg.com/maplibre-gl@5.6.2/dist/maplibre-gl.css">
@@ -24,6 +24,11 @@
 #playerMarker svg{width:100%;height:100%;overflow:visible}
 body.three-ready #playerMarker{display:none!important}
 #three-layer{position:absolute;inset:0;width:100%;height:100%;z-index:3;pointer-events:none}
+#screenTools{position:absolute;z-index:9;top:calc(env(safe-area-inset-top) + 62px);right:10px;display:flex;gap:6px}.toolBtn{border:1px solid #ffffff40;background:#101a22df;color:white;border-radius:10px;padding:8px 10px;font-size:11px}
+#rotateNotice{display:none;position:fixed;inset:0;z-index:30;background:linear-gradient(145deg,#101c27,#263e47);color:white;align-items:center;justify-content:center;text-align:center;padding:28px}#rotateNotice .inner{max-width:300px}#rotateNotice .symbol{font-size:54px;margin-bottom:12px;display:block;animation:tilt 1.5s ease-in-out infinite alternate}@keyframes tilt{to{transform:rotate(90deg)}}
+@media(orientation:portrait){#rotateNotice{display:flex}}
+.marker-npc .legs:before{animation:walkA .48s ease-in-out infinite alternate}.marker-npc .legs:after{animation:walkB .48s ease-in-out infinite alternate}@keyframes walkA{to{transform:rotate(22deg);transform-origin:top}}@keyframes walkB{to{transform:rotate(-22deg);transform-origin:top}}
+#actions{bottom:calc(env(safe-area-inset-bottom) + 145px)}
 #stick{position:absolute;z-index:7;left:18px;bottom:calc(env(safe-area-inset-bottom) + 22px);width:128px;height:128px;border-radius:50%;background:#12212e72;border:2px solid #ffffff66;box-shadow:inset 0 0 18px #0005;touch-action:none}
 #nub{position:absolute;left:37px;top:37px;width:50px;height:50px;border-radius:50%;background:linear-gradient(145deg,#f4f6f2e8,#9aa9b2d9);border:1px solid #fff9;box-shadow:0 4px 12px #0006}
 #look{position:absolute;z-index:6;right:18px;bottom:calc(env(safe-area-inset-bottom) + 28px);width:108px;height:108px;border-radius:50%;background:#12212e55;border:1px dashed #ffffff70;color:#fff;text-align:center;display:grid;place-content:center;font-size:10px;line-height:1.4;touch-action:none}
@@ -42,8 +47,10 @@ body.three-ready #playerMarker{display:none!important}
 </head>
 <body>
 <div id="map"></div>
+<div id="rotateNotice"><div class="inner"><span class="symbol">↻</span><h2>Поверни телефон</h2><p>GTA: SAMARKAND лучше работает в горизонтальном режиме.</p><button class="toolBtn" id="rotateDismiss">Продолжить</button></div></div>
+<div id="screenTools"><button class="toolBtn" id="fullscreenBtn">⛶ Экран</button></div>
 <div id="top">
-  <div id="brand" class="panel"><b>GTA: SAMARKAND</b><small>Прототип 0.4 · 3D-персонаж и город</small></div>
+  <div id="brand" class="panel"><b>GTA: SAMARKAND</b><small>Прототип 0.5 · физика, анимация и текстуры</small></div>
   <div id="state" class="panel"><strong id="mode">ПЕШКОМ</strong><span id="coords">Регистан · Самарканд</span></div>
 </div>
 <div id="places">
@@ -81,7 +88,7 @@ const places={
  shah:{name:'Шахи-Зинда',center:[66.987811,39.661722],zoom:17},
  siab:{name:'Сиабский базар',center:[66.9814,39.6601],zoom:16.8}
 };
-let map,player=[START[0]+0.00028,START[1]-0.0001],moveX=0,moveY=0,lookX=null,lastTick=performance.now(),lastMove=0,inCar=false,parkedCar,carMarker,npcMarkers=[],npcData=[],npcMotion=0,runMode=false,threeRenderer=null,threeScene=null,threeCamera=null,playerRig=null,carRig=null,rigParts=null;
+let map,player=[START[0]+0.00028,START[1]-0.0001],moveX=0,moveY=0,lookX=null,lastTick=performance.now(),lastMove=0,inCar=false,parkedCar,carMarker,npcMarkers=[],npcData=[],npcMotion=0,runMode=false,threeRenderer=null,threeScene=null,threeCamera=null,playerRig=null,carRig=null,rigParts=null,velocityX=0,velocityY=0;
 const $=id=>document.getElementById(id);
 function toast(msg){const el=$('toast');el.textContent=msg;el.style.opacity='1';clearTimeout(toast.t);toast.t=setTimeout(()=>el.style.opacity='0',2100)}
 function metersBetween(a,b){const lat=(a[1]+b[1])*Math.PI/360;const dx=(a[0]-b[0])*111320*Math.cos(lat),dy=(a[1]-b[1])*111320;return Math.hypot(dx,dy)}
@@ -129,7 +136,8 @@ async function initThreeCharacter(){
  const sun=new THREE.DirectionalLight(0xffe4c2,2.3);sun.position.set(-3,7,5);threeScene.add(sun);
  const fill=new THREE.DirectionalLight(0x91b9d3,.75);fill.position.set(4,3,-4);threeScene.add(fill);
  const mat=(c,r=.82)=>new THREE.MeshStandardMaterial({color:c,roughness:r});
- const skin=mat(0xb97858),shirt=mat(0x284f68),pants=mat(0x202b38),shoe=mat(0x151a20),hair=mat(0x202124),trim=mat(0xb6c5c8);
+ const makeFabric=(base,accent)=>{const c=document.createElement('canvas');c.width=128;c.height=128;const x=c.getContext('2d');x.fillStyle=base;x.fillRect(0,0,128,128);for(let y=0;y<128;y+=8){x.fillStyle=accent;x.globalAlpha=.13;x.fillRect(0,y,128,2)}for(let i=0;i<90;i++){x.globalAlpha=.08;x.fillStyle=i%2?'#fff':'#000';x.fillRect((i*37)%128,(i*53)%128,2,2)}x.globalAlpha=1;const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(2,2);return new THREE.MeshStandardMaterial({map:t,roughness:.92})};
+ const skin=mat(0xb97858),shirt=makeFabric('#284f68','#9cb7c4'),pants=makeFabric('#202b38','#82909a'),shoe=mat(0x151a20),hair=mat(0x202124),trim=mat(0xb6c5c8);
  const capsule=(r,l,m)=>new THREE.Mesh(new THREE.CapsuleGeometry(r,l,4,8),m);
  const sphere=(r,m)=>new THREE.Mesh(new THREE.SphereGeometry(r,12,10),m);
  playerRig=new THREE.Group();
@@ -195,10 +203,12 @@ $('jumpRegistan').addEventListener('click',()=>{map.easeTo({center:places.regist
 document.querySelectorAll('.place').forEach(b=>b.addEventListener('click',()=>{const p=places[b.dataset.target];if(p){map.easeTo({center:p.center,zoom:p.zoom,pitch:63,duration:1000});toast(p.name)}}));
 const stick=$('stick'),nub=$('nub');function joy(e){const r=stick.getBoundingClientRect(),dx=e.clientX-(r.left+r.width/2),dy=e.clientY-(r.top+r.height/2),len=Math.hypot(dx,dy)||1,k=Math.min(1,43/len);moveX=dx/43*k;moveY=dy/43*k;nub.style.transform=`translate(${moveX*43}px,${moveY*43}px)`}function stopJoy(){moveX=moveY=0;nub.style.transform='translate(0,0)'}stick.addEventListener('pointerdown',e=>{stick.setPointerCapture(e.pointerId);joy(e)});stick.addEventListener('pointermove',e=>{if(e.buttons)joy(e)});stick.addEventListener('pointerup',stopJoy);stick.addEventListener('pointercancel',stopJoy);
 const look=$('look');look.addEventListener('pointerdown',e=>{look.setPointerCapture(e.pointerId);lookX=e.clientX});look.addEventListener('pointermove',e=>{if(lookX!==null){const dx=e.clientX-lookX;map.setBearing(map.getBearing()-dx*.42);lookX=e.clientX}});look.addEventListener('pointerup',()=>lookX=null);look.addEventListener('pointercancel',()=>lookX=null);
-function tick(t){const dt=Math.min((t-lastTick)/1000,.05);lastTick=t;if(map){const mag=Math.hypot(moveX,moveY);if(mag>.06){const bearing=map.getBearing()*Math.PI/180,screenX=moveX/mag,screenNorth=-moveY/mag;const east=screenX*Math.cos(bearing)+screenNorth*(-Math.sin(bearing));const north=screenX*Math.sin(bearing)+screenNorth*Math.cos(bearing);const speed=inCar?11:(runMode?5.2:2.7);player=shiftCoord(player,east*speed*dt,north*speed*dt);if(t-lastMove>55){map.jumpTo({center:player});lastMove=t}}}
+function tick(t){const dt=Math.min((t-lastTick)/1000,.05);lastTick=t;if(map){const mag=Math.hypot(moveX,moveY);const bearing=map.getBearing()*Math.PI/180;const targetSpeed=inCar?10.5:(runMode?4.8:2.5);const targetX=mag>.06?moveX/mag*targetSpeed:0,targetY=mag>.06?-moveY/mag*targetSpeed:0;const accel=mag>.06?8.5:5.5;velocityX+=(targetX-velocityX)*Math.min(1,accel*dt);velocityY+=(targetY-velocityY)*Math.min(1,accel*dt);if(Math.abs(velocityX)<.025)velocityX=0;if(Math.abs(velocityY)<.025)velocityY=0;const east=velocityX*Math.cos(bearing)+velocityY*(-Math.sin(bearing));const north=velocityX*Math.sin(bearing)+velocityY*Math.cos(bearing);if(Math.abs(velocityX)+Math.abs(velocityY)>.03){player=shiftCoord(player,east*dt,north*dt);if(t-lastMove>55){map.jumpTo({center:player});lastMove=t}}}
  if(npcData.length&&t-npcMotion>1200){npcMotion=t;npcData.forEach((n,i)=>{if(Math.random()<.4)n.dir+=(Math.random()-.5)*1.7;const step=n.speed*1.2;n.coord=shiftCoord(n.coord,Math.cos(n.dir)*step,Math.sin(n.dir)*step);npcMarkers[i].setLngLat(n.coord)})}
  animateThreeCharacter(t,Math.hypot(moveX,moveY));
  requestAnimationFrame(tick)}
+$('rotateDismiss').addEventListener('click',()=>$('rotateNotice').style.display='none');
+$('fullscreenBtn').addEventListener('click',async()=>{try{if(!document.fullscreenElement)await document.documentElement.requestFullscreen();if(screen.orientation&&screen.orientation.lock)await screen.orientation.lock('landscape');toast('Горизонтальный режим включён.')}catch(e){toast('Поверни телефон горизонтально вручную.')}});
 loadScript(0).then(()=>{if(!window.maplibregl)throw new Error('MapLibre не загрузился');startMap();initThreeCharacter().catch(err=>{console.warn('3D character unavailable',err);toast('3D-модель не загрузилась; оставлен запасной маркер.')});requestAnimationFrame(tick)}).catch(err=>{$('loadingText').textContent='Не удалось загрузить 3D-карту. Проверь интернет и попробуй открыть страницу ещё раз.';$('error').style.display='block';$('error').textContent=err.message+' · Убедись, что GitHub Pages включён.'});
 })();
 </script>
